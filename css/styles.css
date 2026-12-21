@@ -2869,3 +2869,5 @@ p.footer__demo { max-width: var(--container); }
   .bactions #bSave { width: 44px; padding: 0; font-size: 0; justify-content: center; }
   .bactions #bSave .icon { margin: 0; }
 }
+/* Butonat kryesorë në telefon: të paktën 44 px të lartë */
+@media (max-width: 760px) { .btn--cta, .btn--primary { min-height: 44px; } }
