@@ -394,6 +394,7 @@ export interface Settings {
   bankAccount: string;
   instagram: string;
   facebook?: string;
+  linkedin?: string;
   currency: 'EUR';
   vatRate: number;
   freeShippingThreshold: number;
@@ -404,6 +405,8 @@ export interface Settings {
   announcements: L10n[];
   brandColor: string;
   demoBanner: boolean;
+  /** ITCOM: the shop marks prices, stock and orders as a demonstration until this is switched off (Publishing → Launch). Undefined = on. */
+  demoMode?: boolean;
   seo: { title: string; description: string };
   adminEmail: string;
 

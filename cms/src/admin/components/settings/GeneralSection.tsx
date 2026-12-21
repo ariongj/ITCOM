@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AtSign, Clock, ExternalLink, Globe, Hash, Mail, MapPin, Megaphone, MessageCircle, Palette, Phone, Search, TriangleAlert } from 'lucide-react';
+import { AtSign, Clock, ExternalLink, Globe, Hash, Link as LinkIcon, Mail, MapPin, Megaphone, MessageCircle, Palette, Phone, Search, TriangleAlert } from 'lucide-react';
 import { L10nInput } from '@/admin/components/L10nInput';
 import { Select } from '@/components/ui/Field';
 import { FacebookIcon } from '@/components/brand/Social';
@@ -220,8 +220,9 @@ export function GeneralSection({ s, set, setExt, errors }: SecProps) {
             <TextField label={tl('phone2')} type="tel" optional value={s.phone2 ?? ''} onChange={(v) => set('phone2', v)} leading={<Phone className={ico} />} example placeholder="+383 …" />
             <TextField label={tl('whatsapp')} type="tel" optional value={s.whatsapp ?? ''} onChange={(v) => set('whatsapp', v)} leading={<MessageCircle className={ico} />} example placeholder="+383 …" />
             <L10nInput className="sm:col-span-2" label={tl('hours')} value={s.hours} onChange={(v) => set('hours', v)} />
-            <TextField label={tl('instagram')} hint={tl('instagram_h')} value={s.instagram} onChange={(v) => set('instagram', v.replace(/^@+/, '').trim())} leading={<AtSign className={ico} />} placeholder="optikamiftari" />
+            <TextField label={tl('instagram')} hint={tl('instagram_h')} value={s.instagram} onChange={(v) => set('instagram', v.replace(/^@+/, '').trim())} leading={<AtSign className={ico} />} placeholder="itcom.ks" />
             <TextField label={tl('facebook')} optional value={s.facebook ?? ''} onChange={(v) => set('facebook', v)} leading={<FacebookIcon className={ico} />} placeholder="https://facebook.com/…" />
+            <TextField label={tl('linkedin')} optional value={s.linkedin ?? ''} onChange={(v) => set('linkedin', v.trim())} leading={<LinkIcon className={ico} />} placeholder="https://linkedin.com/company/…" />
           </div>
         </Block>
 

@@ -52,7 +52,7 @@ const T = defineDict({
     newPost: 'Artikull i ri',
     newPostText: 'Artikull për blogun „Këshilla“ — udhëzues, këshilla dhe frymëzim për klientët.',
     title: 'Titulli i artikullit',
-    titlePh: 'p.sh. Si ta zgjidhni kornizën sipas formës së fytyrës',
+    titlePh: 'p.sh. Si ta zgjidhni laptopin për punë dhe studim',
     category: 'Kategoria',
     categoryHint: 'Shfaqet si tema e artikullit në faqe.',
     quickPick: 'Ekzistuese:',

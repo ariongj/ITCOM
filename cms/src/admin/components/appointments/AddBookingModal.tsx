@@ -1,3 +1,4 @@
+import { wantedService } from '@/admin/components/appointments/wantedService';
 import { useMemo, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { AlertTriangle, CalendarPlus, Inbox, Link2, Search, User, X } from 'lucide-react';
@@ -79,7 +80,7 @@ const T = defineDict({
     address: 'Adresa e vizitës',
     required: 'Fushë e detyrueshme',
     initial: 'Statusi',
-    notePh: 'Shënim për ekipin (p.sh. sjell recetën e vjetër, mban lente kontakti)…',
+    notePh: 'Shënim për ekipin (p.sh. sjell karikuesin, PC-ja nuk ndizet)…',
     pickSlot: 'Zgjidhni intervalin',
     submit: 'Shto rezervim',
     added: 'Rezervimi u shtua — {name}, {when}',
@@ -115,7 +116,7 @@ const T = defineDict({
     address: 'Visit address',
     required: 'Required',
     initial: 'Status',
-    notePh: 'Note for the team (e.g. bringing an old prescription, wears contact lenses)…',
+    notePh: 'Note for the team (e.g. brings the charger, PC does not power on)…',
     pickSlot: 'Pick a slot',
     submit: 'Add booking',
     added: 'Booking added — {name}, {when}',
@@ -192,7 +193,7 @@ function AddBookingForm({ prefill, onClose, onCreated }: { prefill: AddBookingPr
     const staffSvc = prefill.staffId ? services.find((s) => s.staffIds.includes(prefill.staffId!)) : undefined;
     if (fromInquiry) {
       const text = `${fromInquiry.service ?? ''} ${fromInquiry.message}`;
-      const wanted = /klinik|clinic/i.test(text) ? 'sv-klinika' : /lente kontakti|kontaktn|contact lens/i.test(text) ? 'sv-lente-kontakti' : fromInquiry.type === 'measurement' ? 'sv-kontrolli' : 'sv-pershtatja';
+      const wanted = wantedService(text);
       return services.find((s) => s.id === wanted)?.id ?? services[0]?.id ?? '';
     }
     return staffSvc?.id ?? services[0]?.id ?? '';

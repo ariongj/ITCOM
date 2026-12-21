@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
 const T = defineDict({
   me: {
     desc: 'Ponude laboratorije Optical Lab za druge optike — sočiva po receptu, sa rokom važenja, uslovima i verzijama.',
-    note: 'B2B ponuda je lični predlog cene za jednu optiku-partnera (slanje, prihvatanje i pretvaranje u narudžbu su posebne radnje). Promotivne kampanje koje se prikazuju na početnoj stranici vode se u modulu',
+    note: 'B2B ponuda je lični predlog cene za jednu firmu (slanje, prihvatanje i pretvaranje u narudžbu su posebne radnje). Promotivne kampanje koje se prikazuju na početnoj stranici vode se u modulu',
     promoLink: 'Rast → Ponude',
     newQuote: 'Nova ponuda',
     tab_all: 'Sve',
@@ -50,8 +50,8 @@ const T = defineDict({
     count: '{n} ponuda',
   },
   sq: {
-    desc: 'Ofertat e Optical Lab për optikat e tjera — lente me recetë, me afat vlefshmërie, kushte dhe versione.',
-    note: 'Oferta B2B është propozim çmimi për një optikë partnere (dërgimi, pranimi dhe konvertimi në porosi janë veprime të veçanta). Fushatat promocionale që shfaqen në homepage menaxhohen te',
+    desc: 'Oferta për biznese — pajisje dhe shërbime me afat vlefshmërie, kushte dhe versione.',
+    note: 'Oferta B2B është propozim çmimi për një kompani (dërgimi, pranimi dhe konvertimi në porosi janë veprime të veçanta). Fushatat promocionale që shfaqen në homepage menaxhohen te',
     promoLink: 'Rritja → Ofertat',
     newQuote: 'Ofertë e re',
     tab_all: 'Të gjitha',

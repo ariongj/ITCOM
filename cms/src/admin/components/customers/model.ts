@@ -349,8 +349,8 @@ export function seedCustomerData(orders: Order[], bookings: Booking[], inquiries
     const key = manualKey(partner.email ?? '', partner.phone, partner.name);
     manual.push({ key, firstName, lastName: rest.join(' '), email: partner.email ?? '', phone: partner.phone, city: partner.city ?? '', address: 'Rruga Adem Jashari 18', company: partner.company, lang: 'sq', source: 'contact', createdAt: partner.createdAt });
     profiles[key] = {
-      tags: ['b2b', 'optike-partnere'],
-      notes: [{ id: 'cn-seed-b2b', at: addDays(partner.createdAt, 0.3), by: 'st-arta', text: 'Optikë partnere — rreth 40 palë lente progresive në muaj për Optical Lab. Oferta Q-2026-031 u dërgua; presin konfirmimin e pronarit.' }],
+      tags: ['b2b', 'biznes'],
+      notes: [{ id: 'cn-seed-b2b', at: addDays(partner.createdAt, 0.3), by: 'st-arta', text: 'Klient biznesi — kërkon pajisje për ekipin. Oferta u dërgua; presin konfirmimin.' }],
       marketing: { ...emptyMarketing(), email: { status: 'subscribed', at: partner.createdAt, source: 'form' } },
     };
   }

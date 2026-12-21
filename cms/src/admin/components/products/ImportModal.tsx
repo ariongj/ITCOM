@@ -178,7 +178,7 @@ export function ImportModal({ open, onClose, onImported }: { open: boolean; onCl
                 <Button variant="outline" shape="rounded" size="xs" icon={<Download className="h-3.5 w-3.5" />} onClick={() => downloadTemplate(t, lang)}>
                   {t('imp_template')}
                 </Button>
-                <Button variant="outline" shape="rounded" size="xs" icon={<Sparkles className="h-3.5 w-3.5" />} onClick={() => load(SAMPLE_CSV, 'optika-shembull.csv')}>
+                <Button variant="outline" shape="rounded" size="xs" icon={<Sparkles className="h-3.5 w-3.5" />} onClick={() => load(SAMPLE_CSV, 'itcom-shembull.csv')}>
                   {t('imp_sample')}
                 </Button>
               </span>
@@ -188,7 +188,7 @@ export function ImportModal({ open, onClose, onImported }: { open: boolean; onCl
               onChange={(e) => load(e.target.value, null)}
               rows={7}
               spellCheck={false}
-              placeholder={'Emri;SKU;Kategoria;Çmimi;Stoku\nKornizë optike Aria A03;OM-ARI-A03;Syze optike;149,00;8'}
+              placeholder={'Emri;SKU;Kategoria;Çmimi;Stoku\nLaptop biznesi 14";LP-SHEMBULL-14;Laptopë;899,00;8'}
               className="w-full resize-y rounded-lg border border-line bg-white px-3 py-2.5 font-mono text-[12px] leading-relaxed text-ink outline-none transition placeholder:text-muted/50 focus:border-ink/40 focus:ring-4 focus:ring-ink/5"
             />
           </div>

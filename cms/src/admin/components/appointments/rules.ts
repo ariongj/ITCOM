@@ -69,7 +69,7 @@ export function defaultRules(now = new Date()): BookingRules {
       { open: false, from: '10:00', to: '14:00' },
     ],
     exceptions: [
-      { id: 'ex-trajnim', date: dayKey(nextFriday), label: { me: 'Obuka osoblja — Optical Lab', sq: 'Trajnim i stafit — Optical Lab', en: 'Staff training — Optical Lab' }, closed: false, from: '10:00', to: '15:00' },
+      { id: 'ex-trajnim', date: dayKey(nextFriday), label: { me: 'Obuka osoblja', sq: 'Trajnim i stafit', en: 'Staff training' }, closed: false, from: '10:00', to: '15:00' },
       { id: 'ex-pavaresia', date: `${indepYear}-02-17`, label: { me: 'Dan nezavisnosti', sq: 'Dita e Pavarësisë', en: 'Independence Day' }, closed: true },
       { id: 'ex-nova', date: `${y}-12-31`, dateTo: `${y + 1}-01-02`, label: { me: 'Nova godina', sq: 'Viti i Ri', en: 'New Year' }, closed: true },
     ],

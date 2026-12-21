@@ -88,7 +88,7 @@ const C = defineDict({
     contact: 'Contact',
     contact_h: 'E-mail is always required for the order confirmation.',
     phoneReq: 'Phone required',
-    phoneReq_d: 'Needed to arrange delivery, eye-exam appointments and collecting your glasses.',
+    phoneReq_d: 'Needed to arrange delivery, service appointments and pickup.',
     fields: 'Form fields',
     fields_h: 'Name and address are required for delivery.',
     company: 'Company & business no. (NUI)',

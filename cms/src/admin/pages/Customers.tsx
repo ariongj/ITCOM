@@ -24,7 +24,7 @@ import { download } from '@/lib/utils';
 
 const T = defineDict({
   me: {
-    subtitle: 'Svi klijenti — iz web narudžbi, optike, termina i uvoza. Profil, istorija i saglasnosti na jednom mestu.',
+    subtitle: 'Svi klijenti — iz web narudžbi, prodavnice, termina i uvoza. Profil, istorija i saglasnosti na jednom mestu.',
     import: 'Uvezi',
     export: 'Izvezi',
     add: 'Dodaj kupca',
@@ -79,7 +79,7 @@ const T = defineDict({
     noneText: 'Kupci se pojavljuju automatski uz prvu web narudžbu — ili ih dodajte i uvezite ručno.',
   },
   sq: {
-    subtitle: 'Të gjithë klientët — nga porositë online, optika, terminet dhe importi. Profili, historiku dhe pëlqimet në një vend.',
+    subtitle: 'Të gjithë klientët — nga porositë online, dyqani, terminet dhe importi. Profili, historiku dhe pëlqimet në një vend.',
     import: 'Importo',
     export: 'Eksporto',
     add: 'Shto klient',
@@ -298,7 +298,7 @@ export default function Customers() {
   };
 
   const doExport = () => {
-    download(`optika-klientet-${new Date().toISOString().slice(0, 10)}.csv`, exportCsv(filtered), 'text/csv;charset=utf-8');
+    download(`itcom-klientet-${new Date().toISOString().slice(0, 10)}.csv`, exportCsv(filtered), 'text/csv;charset=utf-8');
     toast.success(t('exported', { n: filtered.length }), { description: t('exportedText') });
   };
 

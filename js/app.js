@@ -10,7 +10,7 @@
   PRODUCTS.forEach((p) => { if (p.old !== undefined && !(p.price > 0 && Number(p.old) > p.price && !p.quote)) delete p.old; });
   // Dyqan demo: çmimet dhe stoku shënohen dukshëm si demonstrim (STORE.demo = false kur lidhet inventari real).
   const DEMO = window.STORE.demo !== false;
-  if (!DEMO) document.getElementById("demoBar")?.remove();
+  if (!DEMO) { document.getElementById("demoBar")?.remove(); document.getElementById("demoFoot")?.remove(); }
   const byId = Object.fromEntries([...PRODUCTS, ...(window.BUILDER_PARTS || []), ...(window.SERVICES || [])].map((p) => [p.id, p]));
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -501,7 +501,7 @@
   // Logot e kartave (Visa: Simple Icons, CC0; Mastercard: dy rrathët në ngjyrat zyrtare). Markat u përkasin pronarëve.
   const CARD_LOGOS = `<span class="cards"><svg class="cards__mc" viewBox="0 0 38 24" role="img" aria-label="Mastercard"><circle cx="13" cy="12" r="10" fill="#EB001B"/><circle cx="25" cy="12" r="10" fill="#F79E1B"/><path d="M19 4a10 10 0 0 1 0 16 10 10 0 0 1 0-16z" fill="#FF5F00"/></svg><svg class="cards__visa" viewBox="0 8.124 24 7.751" role="img" aria-label="Visa"><path fill="#1A1F71" d="M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z"/></svg></span>`;
   const cardOn = () => !!S.payments?.card;
-  const cardBlock = () => `<div class="paycard">
+  const cardBlock = () => !cardOn() && !DEMO ? "" : `<div class="paycard">
       <span class="paycard__label">Pagesë me kartë${cardOn() ? "" : " · koncept"}</span>
       <div class="paycard__row">${CARD_LOGOS}<p>${cardOn() ? "Visa dhe Mastercard pranohen. Mënyrën e pagesës e zgjidhni në porosi." : "Visa / Mastercard · mënyrat dhe ofruesi ende nuk janë konfirmuar."}</p></div>
     </div>`;
@@ -570,7 +570,7 @@
       ${c.image ? `<div class="col-hero__img ${/assets\/photos\//.test(c.image) ? "is-photo" : ""}"><img src="${esc(c.image)}" alt="" /></div>` : ""}`;
     $("#colWhy").innerHTML = c.guide ? `
       <div><h2>Si i zgjodhëm</h2>${window.CMS?.md ? CMS.md(c.guide) : `<p>${esc(c.guide)}</p>`}</div>
-      <aside><h3>Nuk je i sigurt?</h3><p>Trego si do ta përdorësh dhe ekipi të sugjeron konfigurimin.</p><button type="button" class="btn btn--primary" data-ask-col="${esc(c.slug)}">Pyet ekipin</button></aside>` : "";
+      <div class="col-ask"><h3>Nuk je i sigurt?</h3><p>Trego si do ta përdorësh dhe ekipi të sugjeron konfigurimin.</p><button type="button" class="btn btn--primary" data-ask-col="${esc(c.slug)}">Pyet ekipin</button></div>` : "";
   }
 
   /* Rreshti i filtrave të shpejtë, pllakat sipas llojit, pamja rrjetë/listë dhe "Shikuar së fundi". */
@@ -1919,7 +1919,7 @@
         <h2>${title}</h2>
         <div class="muted form-intro">${intro}</div>
         <div class="form-grid">${fields.map((f) => `
-          <label class="field ${f.full ? "full" : ""}" for="lf-${f.id}">${f.label}${f.optional ? ' <span class="muted">(opsionale)</span>' : ""}
+          <label class="field ${f.full ? "full" : ""}" for="lf-${f.id}"><span>${f.label}${f.optional ? ' <span class="muted">(opsionale)</span>' : ""}</span>
             ${f.type === "textarea" ? `<textarea id="lf-${f.id}" name="${f.id}" rows="4">${esc(f.value || "")}</textarea>` : `<input id="lf-${f.id}" name="${f.id}" type="${f.type || "text"}" value="${esc(f.value || "")}" ${f.attrs || ""} />`}
             <span class="err"></span>
           </label>`).join("")}</div>
@@ -2172,7 +2172,7 @@
         <dt>Nëntotali</dt><dd>${fmt(t.subtotal)}</dd>
         
         ${discountRows(t)}
-        <dt>Dërgesa</dt><dd id="sumShip">${t.shipping === 0 ? (t.shippingBefore > 0 ? "Falas" : "0,00 €") : fmt(t.shipping)}</dd>
+        <dt>Dërgesa</dt><dd id="sumShip">${t.shipping === 0 ? "Falas" : fmt(t.shipping)}</dd>
         <dt class="grand">Totali</dt><dd class="grand" id="sumTotal">${fmt(t.total)}</dd>
         ${savingsNote(t)}`;
   // Kutia e kodit të zbritjes: shfaqet vetëm kur CMS-i ka të paktën një zbritje me kod.
@@ -2181,7 +2181,7 @@
         ${t.code
           ? `<p class="promo-box__ok">${svg(ICON.check)}<span>Kodi <b>${esc(t.code)}</b> u aplikua</span><button type="button" class="link-btn" data-promo-remove>Hiq</button></p>`
           : `<label for="promoCode">Kodi i zbritjes</label>
-             <div class="promo-box__row"><input id="promoCode" value="${esc(promo)}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="promoMsg" ${t.codeError ? 'aria-invalid="true"' : ""} /><button type="button" class="btn btn--ghost" id="promoApply">Apliko</button></div>`}
+             <div class="promo-box__row"><input id="promoCode" type="text" value="${esc(promo)}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="promoMsg" ${t.codeError ? 'aria-invalid="true"' : ""} /><button type="button" class="btn btn--ghost" id="promoApply">Apliko</button></div>`}
         <p class="promo-box__msg" id="promoMsg" aria-live="polite">${t.codeError ? esc(t.codeError) : ""}</p>
       </div>`;
   // Rifreskon përmbledhjen pa e rindërtuar formularin e porosisë (fushat dhe zgjedhjet mbeten).
@@ -2255,7 +2255,7 @@
     const u = Account.user();
     const draft = Object.assign(u ? { name: u.name, email: u.email } : {}, saved.get("checkout", {}));
     const f = (id, label, type = "text", extra = "", cls = "", optional = false) => `
-      <label class="field ${cls}" for="co-${id}">${label}${optional ? ' <span class="muted">(opsionale)</span>' : ""}
+      <label class="field ${cls}" for="co-${id}"><span>${label}${optional ? ' <span class="muted">(opsionale)</span>' : ""}</span>
         <input id="co-${id}" name="${id}" type="${type}" value="${esc(draft[id] || "")}" ${extra} />
         <span class="err" id="co-${id}-err"></span>
       </label>`;
@@ -2290,7 +2290,7 @@
             <fieldset class="options">
               <legend>Pagesa</legend>
               ${payMethods().length ? payMethods().map(([k, t, sub], i) => `<label class="option"><input type="radio" name="pay" value="${k}" ${i ? "" : "checked"} /><span>${t}<small>${sub[0].toUpperCase() + sub.slice(1)}</small></span>${k === "card" ? CARD_LOGOS : ""}</label>`).join("") : `<input type="hidden" name="pay" value="confirm" /><p class="options__note">Mënyrën e pagesës e konfirmojmë me telefon kur ju kontaktojmë për porosinë. Shfaqim vetëm metodat e konfirmuara.</p>`}
-              ${cardOn() ? "" : `<div class="paycard paycard--muted">${CARD_LOGOS}<p>Pagesa me kartë (Visa / Mastercard) shtohet këtu pasi të konfirmohet ofruesi. Asnjë e dhënë karte nuk kërkohet në këtë faqe.</p></div>`}
+              ${cardOn() || !DEMO ? "" : `<div class="paycard paycard--muted">${CARD_LOGOS}<p>Pagesa me kartë (Visa / Mastercard) shtohet këtu pasi të konfirmohet ofruesi. Asnjë e dhënë karte nuk kërkohet në këtë faqe.</p></div>`}
               ${S.installments && payMethods().length ? `<label class="option"><input type="radio" name="pay" value="inst" /><span>Me këste mujore<small>Deri në ${S.installments} muaj · kushtet i konfirmon ekipi para dërgesës</small></span></label>` : ""}
             </fieldset>
           </section>
@@ -2611,11 +2611,11 @@
           <div class="form-grid">
             <label class="field" for="bk-date">Data<input id="bk-date" name="date" type="date" min="${tomorrow}" value="${firstOpen}" /><span class="err" id="bk-date-err"></span></label>
             <label class="field" for="bk-time">Ora<select id="bk-time" name="time">${times.map((t) => `<option ${t === "10:00" ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-            <label class="field" for="bk-name">Emri dhe mbiemri<input id="bk-name" name="name" autocomplete="name" /><span class="err" id="bk-name-err"></span></label>
+            <label class="field" for="bk-name">Emri dhe mbiemri<input id="bk-name" name="name" type="text" autocomplete="name" /><span class="err" id="bk-name-err"></span></label>
             <label class="field" for="bk-phone">Telefoni<input id="bk-phone" name="phone" type="tel" autocomplete="tel" placeholder="+383 4x xxx xxx" /><span class="err" id="bk-phone-err"></span></label>
-            <label class="field full" for="bk-email">Email-i <span class="muted">(opsional)</span><input id="bk-email" name="email" type="email" autocomplete="email" /><span class="err" id="bk-email-err"></span></label>
-            <label class="field full" for="bk-address" id="bkAddressField" hidden>Adresa ku vijmë<input id="bk-address" name="address" autocomplete="street-address" /><span class="err" id="bk-address-err"></span></label>
-            <label class="field full" for="bk-note">Shënim <span class="muted">(opsional)</span><textarea id="bk-note" name="note" rows="3" placeholder="P.sh. modeli i pajisjes dhe çfarë problemi ka"></textarea></label>
+            <label class="field full" for="bk-email"><span>Email-i <span class="muted">(opsionale)</span></span><input id="bk-email" name="email" type="email" autocomplete="email" /><span class="err" id="bk-email-err"></span></label>
+            <label class="field full" for="bk-address" id="bkAddressField" hidden>Adresa ku vijmë<input id="bk-address" name="address" type="text" autocomplete="street-address" /><span class="err" id="bk-address-err"></span></label>
+            <label class="field full" for="bk-note"><span>Shënim <span class="muted">(opsionale)</span></span><textarea id="bk-note" name="note" rows="3" placeholder="P.sh. modeli i pajisjes dhe çfarë problemi ka"></textarea></label>
           </div>
           <button class="btn btn--cta btn--lg" type="submit">Dërgo kërkesën</button>
           <p class="muted sum__note">Termini është i rezervuar pasi ekipi ju telefonon për konfirmim.</p>
@@ -2764,7 +2764,7 @@
               </div>
             </article>`).join("")}</div>`
             : `<div class="empty">${svg('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M9 6h6M9 9h6"/>', "icon icon--xl")}<h3>Ende nuk keni konfigurime të ruajtura</h3><p class="muted">Ndërtoni PC‑në tuaj në 3D dhe ruajeni këtu për më vonë.</p></div>`}
-          <p class="acct__note muted">Kjo është një llogari demo: të dhënat ruhen vetëm në këtë shfletues.</p>
+          <p class="acct__note muted">Të dhënat e llogarisë ruhen vetëm në këtë shfletues.</p>
         </div>`, "modal--account");
       $("#acctLogout").onclick = () => { Account.logout(); closeModal(); toast("Dolët nga llogaria."); };
       return;
@@ -2784,7 +2784,7 @@
           ${msg ? `<p class="auth__msg">${esc(msg)}</p>` : ""}
           <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="${mode === "login"}" data-auth="login">Hyr</button><button type="button" role="tab" aria-selected="${mode === "register"}" data-auth="register">Krijo llogari</button></div>
           ${form(mode)}
-          <p class="muted acct__note">Me llogari ruani konfigurimet e PC‑së dhe plotësoni porosinë më shpejt. Llogaria demo ruhet vetëm në këtë shfletues.</p>
+          <p class="muted acct__note">Me llogari ruani konfigurimet e PC‑së dhe plotësoni porosinë më shpejt. Llogaria ruhet vetëm në këtë shfletues.</p>
         </div>`, "modal--info");
       $$("[data-auth]", modal).forEach((b) => b.addEventListener("click", () => show(b.dataset.auth)));
       const f = $(".auth__form", modal);

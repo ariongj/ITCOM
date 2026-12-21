@@ -448,7 +448,7 @@ function Editor({ base, isNew }: { base: PlacementX; isNew: boolean }) {
                     size="xs"
                     shape="rounded"
                     icon={<Plus className="h-3.5 w-3.5" />}
-                    onClick={() => set({ secondary: { label: { me: SE.me.dest_measure, sq: SE.sq.dest_measure, en: SE.en.dest_measure }, href: '/#rezervo' } })}
+                    onClick={() => set({ secondary: { label: { me: SE.me.dest_measure, sq: SE.sq.dest_measure, en: SE.en.dest_measure }, href: '#/servisi' } })}
                   >
                     {t('addSecondary')}
                   </Button>
@@ -639,18 +639,13 @@ function Destination({ label, value, onChange, ctx }: { label: string; value: st
     {
       label: t('dest_other'),
       items: [
-        { href: '/produktet', label: t('dest_all') },
-        { href: '/#rezervo', label: t('dest_measure') },
-        { href: '/syze-inteligjente', label: site[lang].nav_smart },
-        { href: '/provo-virtualisht', label: t('dest_tryon') },
-        { href: '/rezervo', label: site[lang].nav_book },
-        { href: '/gjej-kornizen', label: site[lang].nav_finder },
-        { href: '/lentet', label: site[lang].nav_lensGuide },
-        { href: '/klinika', label: 'Klinika Miftari' },
-        { href: '/optical-lab', label: 'Optical Lab' },
-        { href: '/sherbimet', label: t('dest_services') },
-        { href: '/lookbook', label: 'Lookbook' },
-        { href: '/kontakt', label: t('dest_contact') },
+        { href: '#/produktet', label: t('dest_all') },
+        { href: '#/servisi', label: t('dest_measure') },
+        { href: '#/ofertat', label: t('dest_offers') },
+        { href: '#builder', label: t('dest_builder') },
+        { href: '#/blog', label: site[lang].nav_blog },
+        { href: '#info-about', label: site[lang].nav_about },
+        { href: '#info-contact', label: t('dest_contact') },
       ],
     },
   ];

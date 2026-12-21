@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
 import {
   Archive, ArchiveRestore, ArrowRight, Ban, CalendarClock, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Lock, Mail, MapPin, PackageCheck, PackageX,
-  Glasses, Phone, Plus, Printer, RotateCcw, SearchX, ShieldCheck, Store, Tag, Truck, X,
+  Wrench, Phone, Plus, Printer, RotateCcw, SearchX, ShieldCheck, Store, Tag, Truck, X,
 } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
@@ -601,7 +601,7 @@ function ItemsCard({ order, t, onFulfil }: { order: Order; t: Dict; onFulfil: ()
               </Button>
             )}
             {pickup && (s === 'processing' || s === 'shipped') && (
-              <Button size="sm" shape="rounded" icon={<Glasses className="h-4 w-4" />} onClick={() => advance('installation')}>
+              <Button size="sm" shape="rounded" icon={<Wrench className="h-4 w-4" />} onClick={() => advance('installation')}>
                 {t('scheduleInstall')}
               </Button>
             )}

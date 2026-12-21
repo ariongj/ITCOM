@@ -10,8 +10,8 @@ import { ed } from './i18n';
 // Albanian first (required), English second, `me` = Serbian.
 const LANGS: { code: Lang; short: string; ph: string }[] = [
   { code: 'sq', short: 'SQ', ph: 'p.sh. Laptopë gaming' },
-  { code: 'en', short: 'EN', ph: 'e.g. Sunglasses' },
-  { code: 'me', short: 'SR', ph: 'npr. Naočare za sunce' },
+  { code: 'en', short: 'EN', ph: 'e.g. Gaming laptops' },
+  { code: 'me', short: 'SR', ph: 'npr. Gaming laptopi' },
 ];
 
 const empty = (): L10n => ({ me: '', sq: '', en: '' });

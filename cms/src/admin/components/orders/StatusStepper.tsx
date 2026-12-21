@@ -1,4 +1,4 @@
-import { Check, ClipboardCheck, Glasses, Inbox, PackageOpen, Smile, Truck, type LucideIcon } from 'lucide-react';
+import { Check, ClipboardCheck, Wrench, Inbox, PackageOpen, Smile, Truck, type LucideIcon } from 'lucide-react';
 import { useDict, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
 import { date } from '@/lib/format';
@@ -11,7 +11,7 @@ const ICON: Record<OrderStatus, LucideIcon> = {
   confirmed: ClipboardCheck,
   processing: PackageOpen,
   shipped: Truck,
-  installation: Glasses,
+  installation: Wrench,
   completed: Smile,
   cancelled: Inbox,
 };

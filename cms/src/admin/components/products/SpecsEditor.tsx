@@ -12,11 +12,11 @@ const empty = (): L10n => ({ me: '', sq: '', en: '' });
 
 /** Common spec labels, ready-translated. */
 const SUGGESTED: L10n[] = [
-  L('Materijal', 'Materiali', 'Material'),
-  L('Veličina', 'Madhësia', 'Size'),
-  L('Širina okvira', 'Gjerësia e kornizës', 'Frame width'),
+  L('Procesor', 'Procesori', 'Processor'),
+  L('Memorija', 'Memoria RAM', 'Memory'),
+  L('Skladište', 'Ruajtja', 'Storage'),
   L('Težina', 'Pesha', 'Weight'),
-  L('UV zaštita', 'Mbrojtja UV', 'UV protection'),
+  L('Ekran', 'Ekrani', 'Display'),
   L('Garancija', 'Garancia', 'Warranty'),
 ];
 

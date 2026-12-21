@@ -188,7 +188,7 @@ function UtmBuilder({ offer, data, onUtm }: { offer: OfferX; data: OfferData; on
   const l = useL('admin');
   const collection = offer.collectionId ? data.collections.find((c) => c.id === offer.collectionId) : undefined;
   const parsed = parseUtm(offer.utm);
-  const [f, setF] = useState<UtmFields>({ source: parsed.source || 'optikamiftari', medium: parsed.medium || 'email', campaign: parsed.campaign || offer.slug, content: parsed.content });
+  const [f, setF] = useState<UtmFields>({ source: parsed.source || 'itcom', medium: parsed.medium || 'email', campaign: parsed.campaign || offer.slug, content: parsed.content });
   const [dest, setDest] = useState<'landing' | 'collection' | 'catalog'>('landing');
   const path = dest === 'collection' && collection ? `/koleksioni/${collection.slug}` : dest === 'catalog' ? '/produktet' : `/oferta/${offer.slug}`;
   const qs = buildUtm(f);

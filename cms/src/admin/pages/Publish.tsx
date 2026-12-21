@@ -8,6 +8,7 @@ import { CircleCheck, Copy, Download, ExternalLink, Inbox, KeyRound, RefreshCw, 
 import { Card, PageHeader, confirmDialog } from '@/admin/components/kit';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
+import { LaunchCard } from '@/admin/components/store/LaunchCard';
 import { defineDict, interpolate, useDict } from '@/i18n';
 import { useDb } from '@/store/db';
 import { useCan, useCurrentStaff } from '@/store/hooks';
@@ -245,6 +246,7 @@ export default function Publish() {
       />
 
       <div className="grid gap-5">
+        <LaunchCard canEdit={canPublish} />
         <Card title={t('whatTitle')} description={t('whatDesc')}>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
             {counts.map(([k, n]) => (
@@ -342,6 +344,7 @@ export default function Publish() {
           </div>
         </Card>
 
+        <div id="kanali" className="scroll-mt-24">
         <Card title={t('chTitle')} description={t('chDesc')}>
           {!db.settings.orderEndpoint && (
             <p className="mb-4 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2.5 text-[13px] text-amber-900">
@@ -370,6 +373,7 @@ export default function Publish() {
             </div>
           </details>
         </Card>
+        </div>
       </div>
     </div>
   );

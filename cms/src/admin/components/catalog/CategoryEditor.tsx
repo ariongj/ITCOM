@@ -69,7 +69,7 @@ const T = defineDict({
     newText: 'The category appears straight away in the menu, on the homepage and in the shop.',
     editText: 'Changes go live on the site as soon as you save.',
     name: 'Name',
-    namePh: 'e.g. Contact lenses',
+    namePh: 'e.g. Docking stations',
     tagline: 'Tagline',
     taglinePh: 'Short line under the name',
     description: 'Description',

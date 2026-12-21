@@ -258,11 +258,11 @@ export function buildProduct(row: ImportRow, opts: ImportOptions, categories: Ca
 /** A ready-made sample (realistic ITCOM data incl. one existing SKU, one duplicate and one error). */
 export const SAMPLE_CSV = [
   'Emri (SQ);Naziv (SR);SKU;Barkodi;Kategoria;Çmimi;Çmimi referues;Kosto;Stoku;Furnitori;Etiketat',
-  'Kornizë optike Aria A03 — havana;Okvir Aria A03 — havana;OM-ARI-A03;2000000770011;Syze optike;149,00;;62,00;8;Miftari Atelier;acetat|havana|e-re',
-  'Syze dielli Costa C14 — polarizuese;Naočare za sunce Costa C14 — polarizovane;OM-CST-C14;2000000770028;Syze dielli;129,00;159,00;54,00;12;Miftari Atelier;polarizuese|oferte',
-  'Lente progresive Comfort 1.60;Progresivna sočiva Comfort 1.60;OM-LAB-PC16;2000000770035;Lente me recetë;290,00;;118,00;;Optical Lab;progresive|laborator',
-  'Prism M2;Prism M2;OM-PRM-M2;;Syze optike;320,00;360,00;;14;Miftari Atelier;titan|bestseller',
-  'Syze sporti Arc V3 — blu;Sportske naočare Arc V3 — plave;OM-ARC-V3B;2000000770042;Syze dielli;149,00;;61,00;6;Miftari Atelier;sport|polarizuese',
-  'Syze sporti Arc V3 — portokalli;Sportske naočare Arc V3 — narandžaste;OM-ARC-V3B;2000000770059;Syze dielli;149,00;;61,00;4;Miftari Atelier;sport',
-  'Kornizë për fëmijë Mini K2;Dečji okvir Mini K2;OM-MIN-K2;2000000770066;Syze optike;;;;5;Miftari Atelier;femije',
+  'Laptop biznesi 14" — i zi;Poslovni laptop 14" — crni;SH-LP-14;2000000770011;Laptopë;899,00;;640,00;8;Distributori zyrtar;biznes|laptop|i-ri',
+  'Monitor 27" QHD;Monitor 27" QHD;SH-MN-27;2000000770028;Monitorë;229,00;259,00;150,00;12;Distributori zyrtar;monitor|oferte',
+  'Tastierë mekanike TKL;Mehanička tastatura TKL;SH-KB-TKL;2000000770035;Tastiera;79,00;;41,00;;Distributori zyrtar;gaming|tastiere',
+  'Lenovo ThinkPad X1 Carbon Gen 12;Lenovo ThinkPad X1 Carbon Gen 12;LP-X1C12;;Laptopë;2149,00;2399,00;;14;Distributori zyrtar;biznes|bestseller',
+  'Kufje USB-C — të zeza;USB-C slušalice — crne;SH-HS-C;2000000770042;Kufje;49,00;;22,00;6;Distributori zyrtar;audio|zyre',
+  'Kufje USB-C — të bardha;USB-C slušalice — bijele;SH-HS-C;2000000770059;Kufje;49,00;;22,00;4;Distributori zyrtar;audio',
+  'Maus pa tel;Bežični miš;SH-MS-W;2000000770066;Maus;;;;5;Distributori zyrtar;zyre',
 ].join('\n');

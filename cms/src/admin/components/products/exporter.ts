@@ -32,7 +32,7 @@ export function exportProducts(products: ProductX[], opts: { t: T; l: (v: L10n) 
     ];
   });
   const stamp = new Date().toISOString().slice(0, 10);
-  download(`optika-produktet-${stamp}.csv`, `﻿${toCsv([head, ...rows], delimiter)}`, 'text/csv;charset=utf-8');
+  download(`itcom-produktet-${stamp}.csv`, `﻿${toCsv([head, ...rows], delimiter)}`, 'text/csv;charset=utf-8');
   return rows.length;
 }
 
@@ -40,5 +40,5 @@ export function exportProducts(products: ProductX[], opts: { t: T; l: (v: L10n) 
 export function downloadTemplate(t: T, lang: Lang) {
   const delimiter = lang === 'en' ? ',' : ';';
   const head = [t('fld_name_sq'), t('fld_name_en'), t('fld_name_me'), t('fld_sku'), t('fld_barcode'), t('fld_category'), t('fld_price'), t('fld_compareAt'), t('fld_cost'), t('fld_stock'), t('fld_vendor'), t('fld_tags'), t('fld_description'), t('fld_image')];
-  download('optika-shabllon-produktet.csv', `﻿${toCsv([head], delimiter)}`, 'text/csv;charset=utf-8');
+  download('itcom-shabllon-produktet.csv', `﻿${toCsv([head], delimiter)}`, 'text/csv;charset=utf-8');
 }

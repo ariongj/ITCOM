@@ -47,7 +47,7 @@ export function saveConfig(cfg: PublishConfig) {
 /* Snapshot                                                            */
 /* ------------------------------------------------------------------ */
 const PUBLIC_SETTINGS = [
-  'companyName', 'tagline', 'about', 'email', 'phone', 'phone2', 'whatsapp', 'address', 'city', 'mapUrl', 'hours', 'instagram', 'facebook',
+  'companyName', 'tagline', 'about', 'email', 'phone', 'phone2', 'whatsapp', 'address', 'city', 'mapUrl', 'hours', 'instagram', 'facebook', 'linkedin', 'demoMode',
   'currency', 'vatRate', 'freeShippingThreshold', 'shippingZones', 'pickupAddress', 'payments', 'languages', 'announcements', 'brandColor',
   'seo', 'orderPrefix', 'locations', 'markets', 'checkout', 'orderEndpoint',
 ] as const satisfies readonly (keyof Settings)[];

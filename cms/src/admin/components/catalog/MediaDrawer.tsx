@@ -96,7 +96,7 @@ export const MEDIA_T = defineDict({
     library: 'Nga katalogu',
     alt: 'Teksti alternativ',
     altHint: 'Përshkrim i shkurtër i imazhit — ndihmon kërkimin në Google dhe lexuesit e ekranit.',
-    altPh: 'p.sh. Kornizë titani Prism M2, e zezë',
+    altPh: 'p.sh. Lenovo ThinkPad X1 Carbon, i hapur',
     altSaved: 'Teksti alt u ruajt',
     altMissing: 'Mungon teksti alt',
     dimensions: 'Dimensionet',

@@ -1,0 +1,150 @@
+/* Kontrolli i shpejtë i dyqanit para publikimit: node scripts/smoke.mjs
+ * Hap pamjet kryesore në 5 gjerësi dhe kalon rrugët që nuk duhet të prishen: kërkimi, shporta, konfigurimi PC,
+ * lidhja e ndarë, porosia, terminet, lidhjet e CMS-it dhe modaliteti demo. Kërkon Playwright me Chromium.
+ * Me AXE=/rruga/axe.min.js kontrollon edhe qasshmërinë e çdo pamjeje. */
+import http from 'node:http';
+import { createRequire } from 'node:module';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
+const server = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]);
+  let f = join(ROOT, u.replace(/^\/ITCOM/, '') || '/');
+  if (!u.startsWith('/ITCOM') || !f.startsWith(ROOT)) { r.writeHead(404); return r.end(); }
+  if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
+  if (!existsSync(f)) { r.writeHead(404, { 'content-type': TYPES['.html'] }); return r.end(readFileSync(join(ROOT, '404.html'))); }
+  r.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f));
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const B = `http://127.0.0.1:${server.address().port}/ITCOM/`;
+const AXE = process.env.AXE ? readFileSync(process.env.AXE, 'utf8') : '';
+const browser = await chromium.launch({ args: ['--disable-webgl'] });
+let pass = 0; const fails = [];
+const ok = (name, cond, info = '') => { if (cond) pass++; else fails.push(`${name}${info !== '' ? ` → ${typeof info === 'string' ? info : JSON.stringify(info)}` : ''}`); };
+async function open(path = '', { width = 1440, height = 900, init } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
+  if (init) await ctx.addInitScript(init);
+  const p = await ctx.newPage();
+  p.errs = [];
+  p.on('pageerror', (e) => p.errs.push(e.message));
+  p.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(B)) p.errs.push(`${r.status()} ${r.url().replace(B, '')}`); });
+  await p.goto(B + path, { waitUntil: 'networkidle' });
+  return p;
+}
+const seed = () => { const parts = ITCOM.builder.presets[1].parts; ITCOM.addToCart('cp-9800x3d', 2, true); ITCOM.addToCart('lp-x1c12', 1, true); ITCOM.addPc({ name: 'PC provë', parts, color: 0, rgb: '#00d5ff', assembly: true }); };
+
+/* ---------------------------------------------------------------- pamjet */
+const VIEWS = ['', '#/kategoria/kartela-grafike', '#/kategoria/laptope-kompjutere', '#/kerko/kartele%20grafike', '#/ofertat', '#/kategorite', '#/koleksioni/gaming', 'p/cp-9800x3d/', 'p/lg-34wr50qk-b/', '#/shporta', '#/porosia', '#/servisi', '#/blog', '#info-contact', '#info-warranty', '#builder', '#/kategoria/nuk-ekziston'];
+async function views(width) {
+  const p = await open('', { width, height: width < 700 ? 844 : 900 });
+  await p.evaluate(seed);
+  if (AXE) await p.addScriptTag({ content: AXE });
+  for (const v of VIEWS) {
+    p.errs.length = 0;
+    await p.goto(B + v, { waitUntil: 'networkidle' });
+    if (v === '#builder' || v.startsWith('#info')) await p.waitForTimeout(150);
+    const r = await p.evaluate(async () => {
+      const step = innerHeight * 0.9; for (let y = 0; y < document.documentElement.scrollHeight; y += step) { scrollTo(0, y); await new Promise((f) => setTimeout(f, 12)); } scrollTo(0, 0);
+      await Promise.race([Promise.all([...document.images].filter((i) => !i.complete && i.offsetParent).map((i) => new Promise((f) => { i.onload = i.onerror = f; }))), new Promise((f) => setTimeout(f, 2500))]);
+      const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden],[inert]'); };
+      const rgb = (c) => { const m = c.match(/[\d.]+/g).map(Number); return m.length < 4 || m[3] > 0.95 ? m.slice(0, 3) : null; };
+      const lum = ([r, g, b]) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      // butona me tekst të padukshëm (tekst i bardhë mbi të bardhë)
+      const dim = [...document.querySelectorAll('button, a.btn')].filter(vis).filter((e) => e.innerText.trim() && !e.disabled).filter((e) => { const s = getComputedStyle(e), a = rgb(s.color), b = rgb(s.backgroundColor); if (!a || !b) return false; const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05) < 3; }).map((e) => e.innerText.trim().slice(0, 30));
+      const bare = [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]), select, textarea')].filter(vis).filter((e) => parseFloat(getComputedStyle(e).borderRadius) === 0 && getComputedStyle(e).borderTopWidth !== '0px').map((e) => e.id || e.name);
+      return { over: document.documentElement.scrollWidth - innerWidth, dim, bare, broken: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.offsetParent).map((i) => i.getAttribute('src')) };
+    });
+    ok(`${width} ${v || 'ballina'} · gabime`, !p.errs.length, p.errs);
+    ok(`${width} ${v || 'ballina'} · del anash`, r.over <= 0, r.over);
+    ok(`${width} ${v || 'ballina'} · foto`, !r.broken.length, r.broken);
+    ok(`${width} ${v || 'ballina'} · tekst butoni`, !r.dim.length, r.dim);
+    ok(`${width} ${v || 'ballina'} · fusha pa stil`, !r.bare.length, r.bare);
+    if (AXE) {
+      await p.evaluate(AXE);
+      const a = await p.evaluate(async () => (await axe.run(document, { resultTypes: ['violations'] })).violations.map((x) => `${x.id}: ${x.nodes[0].target.join(' ')} (${x.nodes.length})`));
+      ok(`${width} ${v || 'ballina'} · axe`, !a.length, a);
+    }
+  }
+  await p.context().close();
+}
+
+/* ---------------------------------------------------------------- rrugët */
+const flows = {
+  async kërkimi() {
+    const p = await open('#/kerko/kartele%20grafike');
+    ok('kërkimi pa ë gjen kartelat', (await p.locator('#grid .pcard').count()) >= 12);
+    await p.click('#pager .btn'); await p.waitForTimeout(200);
+    ok('"Shfaq më shumë" shton produkte', (await p.locator('#grid .pcard').count()) > 12);
+    await p.goto(B + '?q=thinkpad', { waitUntil: 'networkidle' });
+    ok('?q= hap kërkimin', p.url().includes('#/kerko/thinkpad'), p.url());
+    await p.goto(B + 'kategoria/laptope/', { waitUntil: 'networkidle' });
+    ok('faqja statike e kategorisë hap katalogun', await p.evaluate(() => document.body.dataset.view === 'catalog'));
+  },
+  async porosia() {
+    const p = await open(''); await p.evaluate(seed);
+    await p.goto(B + '#/shporta', { waitUntil: 'networkidle' });
+    ok('PC-ja mbetet një grup', (await p.locator('#viewCart .pcgroup').count()) === 1);
+    ok('dërgesa zero shkruhet Falas', /Falas/.test(await p.locator('#sumShip').innerText()));
+    const badge = await p.evaluate(() => { const a = document.querySelector('#cartCount').getBoundingClientRect(), b = document.querySelector('.hbtn--cart .hbtn__label').getBoundingClientRect(); return a.right <= b.left + 0.5; });
+    ok('numri nuk e mbulon fjalën Shporta', badge);
+    await p.click('#viewCart [data-pcremove]'); await p.waitForTimeout(150); await p.click('#toast button'); await p.waitForTimeout(150);
+    ok('anulimi e kthen PC-në', (await p.locator('#viewCart .pcgroup').count()) === 1);
+    await p.goto(B + '#/porosia', { waitUntil: 'networkidle' });
+    await p.click('#checkoutForm button[type=submit]'); await p.waitForTimeout(150);
+    ok('porosia pa të dhëna nuk kalon', await p.evaluate(() => document.body.dataset.view === 'checkout'));
+    for (const [k, v] of Object.entries({ name: 'Test Klienti', email: 'test@example.com', phone: '+383 44 111 222', city: 'Prishtinë', address: 'Rruga 1' })) await p.fill(`#co-${k}`, v);
+    await p.click('#checkoutForm button[type=submit]'); await p.waitForTimeout(400);
+    ok('porosia arrin te konfirmimi', p.url().includes('#/konfirmimi/'), p.url());
+    ok('shporta zbrazet', await p.evaluate(() => document.querySelector('#cartCount').hidden));
+    ok('porosia · gabime', !p.errs.length, p.errs);
+  },
+  async konfiguruesi() {
+    const p = await open('#builder');
+    await p.click('[data-bpreset="g4k"]'); await p.waitForTimeout(100);
+    ok('fokusi është brenda konfiguruesit', await p.evaluate(() => document.querySelector('#builder').contains(document.activeElement)));
+    ok('pa WebGL shfaqet fotoja e konfigurimit', (await p.locator('#bLoading img').count()) === 1);
+    await p.click('#bShare'); await p.waitForTimeout(150);
+    const link = (await p.evaluate(() => navigator.clipboard.readText())).split('#')[1];
+    const q = await open('#' + link, { width: 390, height: 844 });
+    ok('lidhja e ndarë hap të njëjtin PC', (await q.locator('#bTotal b').innerText()) === (await p.locator('#bTotal b').innerText()));
+    await p.click('#bAdd'); await p.waitForTimeout(150); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+    ok('Escape e mbyll', await p.evaluate(() => document.querySelector('#builder').hidden && !document.querySelector('main').inert));
+    ok('PC-ja u shtua', (await p.locator('#cartList .pcgroup').count()) === 1);
+    ok('konfiguruesi · gabime', !p.errs.length && !q.errs.length, [...p.errs, ...q.errs]);
+  },
+  async terminet() {
+    const p = await open('#/servisi');
+    await p.click('#bookForm button[type=submit]'); await p.waitForTimeout(100);
+    ok('termini kërkon emrin', (await p.locator('#bookForm').count()) === 1);
+    await p.fill('#bk-name', 'Test Klienti'); await p.fill('#bk-phone', '+383 44 111 222'); await p.click('#bookForm button[type=submit]'); await p.waitForTimeout(250);
+    ok('termini ruhet', (await p.locator('#bookDone').count()) === 1);
+    ok('terminet · gabime', !p.errs.length, p.errs);
+  },
+  // Lidhjet që stafi zgjedh në CMS duhet të hapin faqe që ekzistojnë; rrjetet sociale dhe modaliteti demo vijnë nga CMS-i.
+  async cms() {
+    const src = readFileSync(join(ROOT, 'js/cms-data.js'), 'utf8');
+    const patch = `(() => { const set = (hrefs, extra) => { let v; Object.defineProperty(window, 'CMS_DATA', { configurable: true, get: () => v, set: (d) => { const st = d.state; const base = st.placements[0]; st.placements = hrefs.map((h, i) => ({ ...base, id: 't' + i, order: i, slideType: 'launch', cta: { ...base.cta, href: h } })); Object.assign(st.settings, extra); v = d; } }); }; set(${JSON.stringify(['/produktet/laptope', '/koleksioni/gaming', '/faqe/warranty', '/produktet?akcija=1', '/keshilla', '/#rezervo', '/kontakt', '/produkt/lp-x1c12', '/klinika', 'javascript:alert(1)', 'https://example.com/x'])}, { demoMode: false, instagram: '@itcom.ks', linkedin: 'https://www.linkedin.com/company/itcom' }); })();`;
+    const g = src.match(/window\.([A-Z_a-z]+)\s*=/)?.[1];
+    const p = await open('', { init: patch.replaceAll('CMS_DATA', g) });
+    const hrefs = await p.evaluate(() => window.CMS.slides.map((s) => s.href));
+    ok('lidhjet e CMS-it', JSON.stringify(hrefs) === JSON.stringify(['#/kategoria/laptope', '#/koleksioni/gaming', '#info-warranty', '#/ofertat', '#/blog', '#/servisi', '#info-contact', 'p/lp-x1c12/', '#/produktet', '', 'https://example.com/x']), hrefs);
+    ok('demo e fikur heq shiritin', (await p.locator('#demoBar, #demoFoot').count()) === 0);
+    ok('rrjetet sociale nga CMS-i', (await p.evaluate(() => [...document.querySelectorAll('#footerSocial a')].map((a) => a.href).join(' '))) === 'https://www.instagram.com/itcom.ks https://www.linkedin.com/company/itcom');
+    await p.goto(B + 'p/cp-9800x3d/', { waitUntil: 'networkidle' });
+    ok('demo e fikur heq shënimin dhe kartën koncept', (await p.locator('.demo-tag, .paycard').count()) === 0);
+    const d = await open('p/cp-9800x3d/');
+    ok('demo aktive: shiriti dhe shënimi', (await d.locator('#demoBar').count()) === 1 && (await d.locator('.demo-tag').count()) === 1);
+  },
+};
+
+const t0 = Date.now();
+const jobs = [...[360, 390, 768, 1024, 1440].map((w) => () => views(w)), ...Object.entries(flows).map(([n, f]) => () => f().catch((e) => ok(n, false, e.message.split('\n')[0])))];
+await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) { const j = jobs.shift(); try { await j(); } catch (e) { ok('pamjet', false, e.message.split('\n')[0]); } } }));
+await browser.close(); server.close();
+console.log(`${pass} kontrolle në rregull, ${fails.length} gabime (${Math.round((Date.now() - t0) / 1000)} s)`);
+for (const f of fails) console.log('  ✗ ' + f);
+process.exit(fails.length ? 1 : 0);

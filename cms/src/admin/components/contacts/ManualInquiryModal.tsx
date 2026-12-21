@@ -22,7 +22,8 @@ const T = defineDict({
     kind: 'Vrsta',
     source: 'Izvor',
     src_phone: 'Telefonski poziv',
-    src_manual: 'U optici / ručno',
+    src_manual: 'U prodavnici / ručno',
+    b2bService: 'Ponuda za firme',
     name: 'Ime i prezime',
     phone: 'Telefon',
     email: 'E-mail',
@@ -32,7 +33,7 @@ const T = defineDict({
     serviceAny: 'Bez usluge',
     preferred: 'Željeni datum',
     message: 'Poruka / opis zahtjeva',
-    messagePh: 'Npr. B2B: 20 pari progresivnih sočiva 1.6 za optiku u Prizrenu, isporuka za 7 dana…',
+    messagePh: 'Npr. 12 laptopa i 12 monitora za kancelariju u Prizrenu, sa fakturom, isporuka za 7 dana…',
     assignee: 'Odgovorni',
     followUp: 'Rok za praćenje',
     noDue: 'Bez roka',
@@ -49,11 +50,12 @@ const T = defineDict({
   },
   sq: {
     title: 'Kërkesë manuale',
-    subtitle: 'Regjistroni një kërkesë të marrë me telefon ose në optikë — ndjek të njëjtin proces si kërkesat nga faqja.',
+    subtitle: 'Regjistroni një kërkesë të marrë me telefon ose në dyqan — ndjek të njëjtin proces si kërkesat nga faqja.',
     kind: 'Lloji',
     source: 'Burimi',
     src_phone: 'Telefonatë',
-    src_manual: 'Në optikë / manual',
+    src_manual: 'Në dyqan / manual',
+    b2bService: 'Ofertë për biznes',
     name: 'Emri dhe mbiemri',
     phone: 'Telefoni',
     email: 'E-mail',
@@ -63,7 +65,7 @@ const T = defineDict({
     serviceAny: 'Pa shërbim',
     preferred: 'Data e dëshiruar',
     message: 'Mesazhi / përshkrimi i kërkesës',
-    messagePh: 'P.sh. B2B: 20 palë lente progresive 1.6 për një optikë në Prizren, dorëzim brenda 7 ditëve…',
+    messagePh: 'P.sh. 12 laptopë dhe 12 monitorë për zyrën në Prizren, me faturë, dorëzim brenda 7 ditëve…',
     assignee: 'Përgjegjësi',
     followUp: 'Afati i ndjekjes',
     noDue: 'Pa afat',
@@ -84,6 +86,7 @@ const T = defineDict({
     kind: 'Type',
     source: 'Source',
     src_phone: 'Phone call',
+    b2bService: 'Business quote',
     src_manual: 'In store / manual',
     name: 'Full name',
     phone: 'Phone',
@@ -94,7 +97,7 @@ const T = defineDict({
     serviceAny: 'No service',
     preferred: 'Preferred date',
     message: 'Message / request details',
-    messagePh: 'E.g. B2B: 20 pairs of 1.6 progressive lenses for an optician in Prizren, delivery within 7 days…',
+    messagePh: 'E.g. 12 laptops and 12 monitors for the Prizren office, with invoice, delivery within 7 days…',
     assignee: 'Assignee',
     followUp: 'Follow-up due',
     noDue: 'No due date',
@@ -177,7 +180,7 @@ export function ManualInquiryModal({ open, onClose, onCreated }: { open: boolean
     const extra: Partial<InquiryX> = {
       seen: true,
       followUpAt: follow ? new Date(`${follow}T10:00`).toISOString() : undefined,
-      tags: [kind === 'b2b' ? 'b2b' : kind === 'meeting' ? 'takim' : kind === 'measurement' ? 'kontroll' : 'kontakt', source === 'phone' ? 'telefon' : 'optike'],
+      tags: [kind === 'b2b' ? 'b2b' : kind === 'meeting' ? 'takim' : kind === 'measurement' ? 'kontroll' : 'kontakt', source === 'phone' ? 'telefon' : 'dyqan'],
       ...(kind === 'meeting' ? { kind: 'meeting' as const } : {}),
     };
     db.updateInquiry(q.id, extra);
@@ -245,7 +248,7 @@ export function ManualInquiryModal({ open, onClose, onCreated }: { open: boolean
               <option key={c} value={c} />
             ))}
           </datalist>
-          {kind === 'b2b' && <CInput label={t('company')} required value={form.company} onChange={set('company')} error={errors.company} wrapClassName="sm:col-span-2" placeholder="Optika … SH.P.K." />}
+          {kind === 'b2b' && <CInput label={t('company')} required value={form.company} onChange={set('company')} error={errors.company} wrapClassName="sm:col-span-2" placeholder="Kompania … SH.P.K." />}
           <CSelect label={t('service')} value={form.service} onChange={set('service')}>
             <option value="">{t('serviceAny')}</option>
             {services.map((s) => (
@@ -253,7 +256,7 @@ export function ManualInquiryModal({ open, onClose, onCreated }: { open: boolean
                 {l(s.name)}
               </option>
             ))}
-            <option value="Optical Lab B2B">Optical Lab B2B</option>
+            <option value="Ofertë për biznes">{t('b2bService')}</option>
           </CSelect>
           {withDate ? <CInput label={t('preferred')} type="date" min={isoDayFromNow(0)} value={form.date} onChange={set('date')} /> : <div className="max-sm:hidden" />}
           <CTextarea label={t('message')} required rows={3} value={form.message} onChange={set('message')} error={errors.message} placeholder={t('messagePh')} wrapClassName="sm:col-span-2" />

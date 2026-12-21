@@ -77,7 +77,7 @@ export interface SectionDef {
 }
 
 export const SECTIONS: SectionDef[] = [
-  { id: 'general', slug: '', icon: Building2, label: 'sec_general', keys: ['companyName', 'legalName', 'tagline', 'about', 'pib', 'pdv', 'email', 'phone', 'phone2', 'whatsapp', 'address', 'city', 'mapUrl', 'hours', 'instagram', 'facebook', 'vatRate', 'timezone', 'orderPrefix', 'seo'] },
+  { id: 'general', slug: '', icon: Building2, label: 'sec_general', keys: ['companyName', 'legalName', 'tagline', 'about', 'pib', 'pdv', 'email', 'phone', 'phone2', 'whatsapp', 'address', 'city', 'mapUrl', 'hours', 'instagram', 'facebook', 'linkedin', 'vatRate', 'timezone', 'orderPrefix', 'seo'] },
   { id: 'staff', slug: 'stafi', icon: Users, label: 'sec_staff', keys: [] },
   { id: 'payments', slug: 'pagesat', icon: CreditCard, label: 'sec_payments', keys: ['payments', 'bankName', 'bankAccount'] },
   { id: 'checkout', slug: 'checkout', icon: ShoppingCart, label: 'sec_checkout', keys: ['checkout'] },

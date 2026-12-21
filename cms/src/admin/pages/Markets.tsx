@@ -174,7 +174,7 @@ const T = defineDict({
     catalog: 'Katalogu dhe zbritjet',
     catalogField: 'Katalogu në treg',
     cat_all: 'I gjithë katalogu',
-    cat_stock: 'Vetëm produktet në stok (pa lente me recetë)',
+    cat_stock: 'Vetëm produktet në stok ',
     discountsNote: 'Zbritjet aktive vlejnë për tregjet që u caktohen përmes audiencës. Në demo të gjitha zbritjet vlejnë për Kosovën.',
     saved: 'Tregu u ruajt',
     added: 'U shtua një treg i ri (draft)',
@@ -259,7 +259,7 @@ const T = defineDict({
     catalog: 'Catalogue and discounts',
     catalogField: 'Catalogue in market',
     cat_all: 'Whole catalogue',
-    cat_stock: 'In-stock products only (no prescription lenses)',
+    cat_stock: 'In-stock products only ',
     discountsNote: 'Active discounts apply to the markets assigned through their audience. In the demo every discount applies to Kosovo.',
     saved: 'Market saved',
     added: 'A new market was added (draft)',
@@ -317,7 +317,7 @@ export default function Markets() {
   const freeRule = useMemo(() => discounts.find((d) => d.kind === 'shipping' && d.method === 'auto' && d.status === 'active' && d.minimum.type === 'amount'), [discounts]);
   const samples = useMemo(() => {
     const pick = (id: string) => products.find((p) => p.id === id && p.status === 'active');
-    const list = [pick('p-prism-m2'), pick('p-vortex-x1'), pick('p-lens-progressive')].filter((p): p is NonNullable<typeof p> => !!p);
+    const list = [pick('lp-x1c12'), pick('cp-9800x3d'), pick('lp-mba13m4')].filter((p): p is NonNullable<typeof p> => !!p);
     return list.length ? list : products.filter((p) => p.status === 'active').slice(0, 3);
   }, [products]);
 

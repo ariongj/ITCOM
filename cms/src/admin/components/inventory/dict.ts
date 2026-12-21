@@ -158,7 +158,7 @@ export const inv = defineDict({
 
     /* ---------------- PO editor ---------------- */
     ed_supplierCard: 'Dobavljač i odredište',
-    ed_supplierPh: 'npr. Optical Lab',
+    ed_supplierPh: 'npr. Distributori',
     ed_supplierHint: 'Dobavljač nije kupac — njegove cijene vide samo uloge sa dozvolom.',
     ed_products: 'Proizvodi',
     ed_addProduct: 'Dodaj proizvod',
@@ -243,7 +243,7 @@ export const inv = defineDict({
     tr_title: 'Transferi',
     tr_badge: 'Neaktivno · po potrebi',
     tr_text: 'Prenos robe između lokacija: porijeklo, odredište, proizvodi, datum, referenca, napomena i veza sa nabavkom. Kretanja na oba kraja dijele isti dokument i nikada ne stvaraju zalihe iz ničega.',
-    tr_small: 'Za malu radnju dovoljna je jedna lokacija i korekcija zaliha sa razlogom. Transferi se uključuju kada postoji stvarna potreba — npr. optika + laboratorija.',
+    tr_small: 'Za malu radnju dovoljna je jedna lokacija i korekcija zaliha sa razlogom. Transferi se uključuju kada postoji stvarna potreba — npr. prodavnica + magacin.',
     tr_flow: 'Tok transfera',
     tr_s1: 'Nacrt',
     tr_s2: 'Spremno',
@@ -407,7 +407,7 @@ export const inv = defineDict({
     po_costHidden: 'E fshehur',
 
     ed_supplierCard: 'Furnitori dhe destinacioni',
-    ed_supplierPh: 'p.sh. Optical Lab',
+    ed_supplierPh: 'p.sh. Distributori',
     ed_supplierHint: 'Furnitori nuk është klient; kostot e tij shihen vetëm nga role me leje.',
     ed_products: 'Produktet',
     ed_addProduct: 'Shto produkt',
@@ -490,7 +490,7 @@ export const inv = defineDict({
     tr_title: 'Transferimet',
     tr_badge: 'Joaktiv · sipas nevojës',
     tr_text: 'Lëvizja e mallit mes lokacioneve: origjinë, destinacion, produkte, datë, referencë, shënim dhe lidhje me furnizim. Lëvizjet në origjinë dhe destinacion ruajnë një dokument të përbashkët dhe nuk krijojnë stok nga hiçi.',
-    tr_small: 'Për dyqan të vogël mjafton një lokacion dhe korrigjim stoku me arsye. Transferimet aktivizohen kur ka nevojë reale — p.sh. optika + laboratori.',
+    tr_small: 'Për dyqan të vogël mjafton një lokacion dhe korrigjim stoku me arsye. Transferimet aktivizohen kur ka nevojë reale — p.sh. dyqani + depoja.',
     tr_flow: 'Rrjedha e transferimit',
     tr_s1: 'Draft',
     tr_s2: 'Gati',
@@ -654,7 +654,7 @@ export const inv = defineDict({
     po_costHidden: 'Hidden',
 
     ed_supplierCard: 'Supplier & destination',
-    ed_supplierPh: 'e.g. Optical Lab',
+    ed_supplierPh: 'e.g. Distributori',
     ed_supplierHint: 'A supplier is not a customer; its costs are visible only to permitted roles.',
     ed_products: 'Products',
     ed_addProduct: 'Add product',

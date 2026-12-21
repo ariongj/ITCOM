@@ -75,7 +75,7 @@ The store's interface and product content are in **Albanian** (prices formatted 
 - "Shikuar së fundi" (recently viewed) on the catalogue and product pages, with "Pastro listën"
 
 **Demo data and automatic checks** (report "Raundi 03", p. 17–18)
-- Demo prices and stock are marked visibly: a "Demo" bar above the header and a note under the price on product pages. Set `demo: false` in `window.STORE` (`js/products.js`) once real inventory is connected
+- Demo prices and stock are marked visibly: a "Demo" bar above the header and a note under the price on product pages. Turn it off in CMS → Publikimi → Gati për lansim once the prices and stock are real
 - The shop never shows an old price that is not higher than the current price
 - `node scripts/check-catalog.mjs` checks the static catalogue and the published CMS version. It fails on a duplicate SKU, the same product listed twice, a negative price, an old price that is not higher, a broken photo path, an unknown category or an empty category. `scripts/build-pages.mjs` runs it first and stops on errors
 - CMS → Publikimi shows the same "Kontrolli i katalogut" (it also checks that every photo loads) and disables "Publiko tani" until the errors are fixed
@@ -155,6 +155,14 @@ The CMS works in the browser (`localStorage`). **Online Store → Publikimi → 
 - Never published: orders, customers, messages, bookings, quotes, staff, costs, stock movements, purchase orders, the audit log and anything in draft. Active discount **codes are readable** in the published file; the screen lists them before publishing.
 - Without a token: **Shkarko cms-data.js** and upload it to the repository by hand. A second staff device can **load the live version** into its browser.
 - Set "Also update branch" to the source branch, so the next code deploy keeps the content. Code deploys to `gh-pages` must first merge any CMS commits from it.
+
+### Ready to launch: turning demo mode off
+
+**Publikimi → Gati për lansim** lists what the shop still needs. Required: a real phone number, e-mail and address, an order channel or WhatsApp number, and no demo offers left. Recommended: NUI and VAT number, payment methods, social profiles. Each item links to the screen where it is filled in.
+
+- **Fike modalitetin demo** unlocks when the required items are ready and asks staff to confirm that prices and stock are real. After the next publish, the yellow bar, the "demo" notes and the card "koncept" block disappear for every visitor. The switch can be turned back on.
+- The setting is `settings.demoMode` in the CMS; when it is not set, the shop uses `demo` in `window.STORE`.
+- Social icons use the Instagram, Facebook and LinkedIn fields in Settings (a username or an https address). Links chosen in the CMS (slides, banners, menus) are translated to the shop's own addresses in `js/cms-bridge.js` (`toShop`); an unknown one opens the catalogue instead of a 404.
 
 ### Order channel: receive every order
 
@@ -239,10 +247,14 @@ Photos on a white or transparent background look best. If an image is missing, t
 | Static product + category pages + sitemap | `node scripts/build-pages.mjs` (after product or `index.html` changes; runs the catalogue check first) |
 | Catalogue check | `node scripts/check-catalog.mjs` |
 | Smaller photo versions (480/720 px) | `python3 scripts/build-thumbs.py` |
-| Demo marking on/off | `demo` in `window.STORE` (`js/products.js`) |
+| Demo marking on/off | CMS → Publikimi → **Gati për lansim** (default: `demo` in `window.STORE`) |
 | Collections, discounts, campaigns, blog, menus, services | CMS, then **Publikimi → Publiko tani** |
 | Colours, fonts, radii (light and dark) | tokens at the top of `css/styles.css` |
 | Logo / favicon | `assets/favicon.svg` |
+
+## Test before publishing
+
+`node scripts/smoke.mjs` (needs Playwright with Chromium) serves the repository itself, opens 17 views at 5 widths and checks for JavaScript errors, missing files, horizontal overflow, broken images, invisible button text and unstyled fields. It then runs search, an order, the PC builder with a shared link, a service booking, and the CMS links with demo mode off. It takes about 40 seconds and exits with an error if anything fails. `AXE=/path/to/axe.min.js` adds an accessibility check of every view.
 
 ## Single‑file build
 

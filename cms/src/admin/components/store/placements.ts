@@ -147,12 +147,12 @@ export function resolveHref(href: string, ctx: LinkCtx, lang: Lang): { type: Lin
   if (path === '/produktet' && !h.includes('#')) return { type: 'category', label: site[lang].allProducts };
   const fixed: Record<string, keyof (typeof site)['sq']> = {
     '/sherbimet': 'nav_services', '/kontakt': 'nav_contact', '/lookbook': 'nav_projects', '/rreth-nesh': 'nav_about', '/keshilla': 'nav_blog',
-    '/provo-virtualisht': 'nav_tryon', '/rezervo': 'nav_book', '/gjej-kornizen': 'nav_finder', '/lentet': 'nav_lensGuide', '/gjurmo-porosine': 'nav_track',
-    '/syze-inteligjente': 'nav_smart',
+    '/rezervo': 'nav_book', '#/servisi': 'nav_book', '#/blog': 'nav_blog', '#info-about': 'nav_about', '#info-contact': 'nav_contact',
   };
-  if (fixed[path]) return { type: 'page', label: site[lang][fixed[path]] };
-  if (path === '/klinika') return { type: 'page', label: 'Klinika Miftari' };
-  if (path === '/optical-lab') return { type: 'page', label: 'Optical Lab' };
+  if (fixed[path] ?? fixed[h]) return { type: 'page', label: site[lang][fixed[path] ?? fixed[h]] };
+  if (h === '#/produktet') return { type: 'category', label: site[lang].allProducts };
+  if (h === '#builder') return { type: 'page', label: SE[lang].dest_builder };
+  if (h === '#/ofertat') return { type: 'page', label: SE[lang].dest_offers };
   return { type: 'url', label: h };
 }
 

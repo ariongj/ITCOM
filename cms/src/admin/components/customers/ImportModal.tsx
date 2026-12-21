@@ -125,10 +125,10 @@ function sampleCsv(existing: CustomerRecord[]) {
   const known = [...existing].filter((c) => c.email && c.count > 0).sort((a, b) => b.spent - a.spent)[0];
   const rows = [
     IMPORT_TEMPLATE_HEAD.join(','),
-    'Fjolla,Rexhepi,fjolla.rexhepi@example.com,+383 44 245 118,Mitrovicë,Rruga Bislim Bajgora 22,sq,progresive,yes,no',
-    'Labinot,Kastrati,labinot.kastrati@example.com,+383 49 731 402,Vushtrri,Rruga Adem Jashari 9,sq,"familje;kontroll-vjetor",yes,yes',
-    'Nikola,Petrović,nikola.petrovic@example.com,+383 45 118 240,Mitrovicë,Rruga Nëna Terezë 31,me,lente-kontakti,no,no',
-    known ? `${known.firstName},${known.lastName},${known.email},,${known.city},,${known.lang},kontroll-vjetor,yes,` : '',
+    'Fjolla,Rexhepi,fjolla.rexhepi@example.com,+383 44 245 118,Mitrovicë,Rruga Bislim Bajgora 22,sq,gaming,yes,no',
+    'Labinot,Kastrati,labinot.kastrati@example.com,+383 49 731 402,Vushtrri,Rruga Adem Jashari 9,sq,"biznes;servis",yes,yes',
+    'Nikola,Petrović,nikola.petrovic@example.com,+383 45 118 240,Mitrovicë,Rruga Nëna Terezë 31,sq,laptope,no,no',
+    known ? `${known.firstName},${known.lastName},${known.email},,${known.city},,${known.lang},servis,yes,` : '',
     'Jeta,Bytyqi,,,Prishtinë,,en,,yes,no',
     'Rinor,Zeka,rinor.zeka@example,+383 44 902 331,Skenderaj,,sq,,no,no',
   ].filter(Boolean);

@@ -122,7 +122,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 @keyframes bump { 50% { transform: scale(1.3); } }
 .pill { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--brand-2); color: #fff; font-size: 11.5px; font-weight: 700; }
 
-input[type="search"], input[type="email"], input[type="text"], input[type="tel"], input[type="number"], select {
+input[type="search"], input[type="email"], input[type="text"], input[type="tel"], input[type="number"], input[type="date"], select {
   height: 42px; padding: 0 12px; width: 100%;
   border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--surface);
   outline: none; transition: border-color .15s, box-shadow .15s;
@@ -670,7 +670,7 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
 .info__contact b { user-select: all; font-weight: 700; }
 .info__nav { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 8px; }
 .info__nav button { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13.5px; color: var(--ink-2); }
-.info__nav button:hover, .info__nav button[aria-current="page"] { border-color: var(--brand-2); color: var(--brand-2); background: var(--brand-soft); }
+.info__nav button:hover, .info__nav button[aria-current="page"] { border-color: var(--cta-hover); color: var(--cta-hover); background: var(--brand-soft); }
 
 /* ==========================================================================
    Toast
@@ -1902,8 +1902,8 @@ button.navbar__link { border: 0; background: none; font: inherit; font-size: 14p
 .col-why h2 { font-size: 20px; margin-bottom: 8px; }
 .col-why > div p, .col-why li { color: var(--ink-2); }
 .col-why ul { list-style: disc; padding-left: 20px; margin-top: 8px; }
-.col-why aside { display: grid; gap: 8px; align-content: start; justify-items: start; padding: 24px; border-radius: var(--radius-lg); background: var(--brand-soft); }
-.col-why aside h3 { font-size: 17px; }
+.col-ask { display: grid; gap: 8px; align-content: start; justify-items: start; padding: 24px; border-radius: var(--radius-lg); background: var(--brand-soft); }
+.col-ask h3 { font-size: 17px; }
 
 /* Detajet e produktit */
 .pp__h { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0 14px; }
@@ -2795,3 +2795,56 @@ p.footer__demo { margin-block: 0; margin-inline: auto; }
 
 /* Konfiguruesi gjatë ngarkimit: fotoja e të njëjtit konfigurim, jo ekran i zi */
 .builder__poster.is-loading figcaption { color: #c9ced8; font-weight: 600; }
+
+/* ============ Përfundimi: defektet e gjetura në kontrollin e plotë ============ */
+/* "Shfaq më shumë": rregulli i vjetër i numrave të faqeve e bënte sfondin e bardhë nën tekstin e bardhë */
+.pager .btn--cta { height: 48px; padding: 0 28px; border-color: var(--cta); background: var(--cta); color: #fff; }
+.pager .btn--cta:hover:not(:disabled) { border-color: var(--cta-hover); background: var(--cta-hover); color: #fff; }
+/* Numri i shportës nuk e mbulon fjalën "Shporta" */
+@media (min-width: 761px) {
+  .hbtn--cart { gap: 16px; }
+  .hbtn--cart .badge { top: 1px; left: 23px; min-width: 19px; height: 19px; padding: 0 5px; }
+}
+.steps { padding: 0; margin-top: 0; list-style: none; }
+.field > span > .muted { font-weight: 400; }
+/* Titulli dhe nënkategoritë marrin gjithë gjerësinë; numri i produkteve dhe renditja ndajnë rreshtin e fundit */
+.subnav:not(.subnav--page) { margin-bottom: 10px; }
+@media (min-width: 1025px) {
+  .catalog__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 20px; }
+  .catalog__head > div:first-child { display: contents; }
+  .catalog__head h1, .catalog__head .catalog__desc, .catalog__head .subnav { grid-column: 1 / -1; }
+  .catalog__head #resultsCount { grid-column: 1; }
+  .catalog__head .toolbar__controls { grid-column: 2; }
+}
+/* Shigjetat e slajdit nuk e prekin tekstin */
+@media (min-width: 761px) { .slide { padding-inline: 76px; } .slide--collection { padding-inline: 76px 0; } }
+/* Titujt e heroit ndahen në rreshta të barabartë, pa një fjalë të vetme në fund */
+.slide h2, .slide__spec, .promo__title { text-wrap: balance; }
+@media (min-width: 761px) { .slider .slider__dots { left: 70px; } }
+/* Numri i shportës në shiritin e poshtëm: rreth, jo shirit i gjatë */
+.bnav__item .badge { right: auto; }
+/* Pamja listë në telefon: çmimi fillon aty ku fillon emri */
+@media (max-width: 760px) { .pgrid--list .pcard__buy { align-self: stretch; align-items: stretch; } }
+/* Fotot e errëta të prodhuesit mbushin kornizën, në vend të një kutie të zezë brenda kartës së bardhë */
+.media:has(> img[src*="/photo/dark/"]) { padding: 0 !important; border-radius: 12px; overflow: hidden; background: #0b0c0f; }
+.media:has(> img[src*="/photo/dark/"]) img { width: 100%; height: 100%; object-fit: cover; }
+/* Emrat e pjesëve në ballinë: deri në dy rreshta */
+.bp__parts b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.3; }
+/* Boksi i ndihmës (Raundi 07, f. 18): blu e errët me rrjetë, në gjerësinë e faqes */
+.helpstrip { width: min(100% - 2 * var(--gutter-l, 20px), calc(var(--container) - 32px)); margin-inline: auto; }
+.helpstrip__inner { position: relative; overflow: hidden; min-height: 176px; padding: 34px 40px; border: 0; background: #10243f; color: #fff; }
+.helpstrip__copy, .helpstrip .btn { position: relative; z-index: 1; }
+.helpstrip h2 { color: #fff; }
+.helpstrip p { color: #b9c8de; }
+.helpstrip .eyebrow { color: #8fbcf7; }
+.helpstrip__grid { position: absolute; top: 0; bottom: 0; right: 250px; width: 320px; display: grid; place-items: center; background: linear-gradient(#264a78 1px, transparent 1px) 0 -1px / 36px 36px, linear-gradient(90deg, #264a78 1px, transparent 1px) -1px 0 / 36px 36px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+.helpstrip__grid b { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 24px; background: #1d4576; color: #cfe3ff; font-size: 52px; font-weight: 800; line-height: 1; }
+@media (max-width: 900px) { .helpstrip__grid { right: -60px; opacity: .55; } .helpstrip__copy { max-width: 78%; } }
+@media (max-width: 760px) {
+  .helpstrip__inner { min-height: 0; padding: 24px 20px; }
+  .helpstrip__copy { max-width: none; padding-right: 76px; }
+  .helpstrip__grid { top: 0; bottom: auto; right: -40px; width: 180px; height: 150px; opacity: 1; }
+  .helpstrip__grid b { width: 60px; height: 60px; border-radius: 16px; font-size: 32px; }
+}
+/* Footer: vija dhe shënimi ndjekin gjerësinë e faqes */
+p.footer__demo { max-width: var(--container); }

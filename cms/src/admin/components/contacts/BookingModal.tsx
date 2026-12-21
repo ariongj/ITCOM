@@ -1,3 +1,4 @@
+import { wantedService } from '@/admin/components/appointments/wantedService';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -11,7 +12,7 @@ import { useSettings } from '@/store/hooks';
 import { checkBooking, type BookingConflict } from '@/lib/bookings';
 import { dateTime } from '@/lib/format';
 import { CInput, CSelect, CTextarea } from './fields';
-import { defaultSlot, kindOf, type InquiryX } from './model';
+import { defaultSlot, type InquiryX } from './model';
 
 const T = defineDict({
   me: {
@@ -23,7 +24,7 @@ const T = defineDict({
     time: 'Vrijeme',
     duration: '{n} min',
     location: 'Lokacija',
-    onsite: 'Kod klijenta (van optike)',
+    onsite: 'Kod klijenta (van prodavnice)',
     address: 'Adresa',
     note: 'Bilješka za termin',
     free: 'Termin je slobodan',
@@ -45,7 +46,7 @@ const T = defineDict({
     time: 'Ora',
     duration: '{n} min',
     location: 'Vendndodhja',
-    onsite: 'Te klienti (jashtë optikës)',
+    onsite: 'Te klienti (jashtë dyqanit)',
     address: 'Adresa',
     note: 'Shënim për terminin',
     free: 'Orari është i lirë',
@@ -112,12 +113,9 @@ function BookingForm({ inquiry: q, onClose }: { inquiry: InquiryX; onClose: () =
   const bookings = useDb((s) => s.bookings);
 
   const initial = useMemo(() => {
-    // Eye-exam requests → exam (or the clinic / contact lenses when asked for); other requests → fitting or adjustment.
+    // The service the request asks about: cleaning, business consultation, PC assembly, otherwise a diagnosis.
     const text = `${q.service ?? ''} ${q.message}`;
-    const wanted =
-      kindOf(q) === 'measurement'
-        ? /klinik|clinic/i.test(text) ? 'sv-klinika' : /lente kontakti|kontaktn|contact lens/i.test(text) ? 'sv-lente-kontakti' : 'sv-kontrolli'
-        : /riparim|rregullim|popravk|repair|adjust/i.test(text) ? 'sv-marrja' : 'sv-pershtatja';
+    const wanted = wantedService(text);
     const svc = services.find((s) => s.id === wanted) ?? services[0];
     const slot = defaultSlot(q);
     const person = svc && q.assignee && svc.staffIds.includes(q.assignee) ? q.assignee : (svc?.staffIds[0] ?? staff[0]?.id ?? '');

@@ -134,7 +134,7 @@ export const md = defineDict({
     md_projects: 'Priče lookbooka na /lookbook i na početnoj.',
     md_faq: 'Česta pitanja — sekcija na početnoj stranici.',
     md_services: 'Kartice usluga na početnoj i /sherbimet, povezane sa uslugama termina.',
-    md_locations: 'Optike, laboratorija i klinika — preuzimanje, adresa, mapa.',
+    md_locations: 'Prodavnica i servis — preuzimanje, adresa, mapa.',
     md_custom: 'Prilagođeni model sadržaja.',
   },
   sq: {
@@ -269,7 +269,7 @@ export const md = defineDict({
     md_projects: 'Historitë e lookbook-ut te /lookbook dhe në ballinë.',
     md_faq: 'Pyetjet e shpeshta — seksion në ballinë.',
     md_services: 'Kartat e shërbimeve në ballinë dhe /sherbimet, të lidhura me shërbimet e termineve.',
-    md_locations: 'Optikat, laboratori dhe klinika — marrja në vend, adresa, harta.',
+    md_locations: 'Dyqani dhe servisi — marrja në vend, adresa, harta.',
     md_custom: 'Model i personalizuar përmbajtjeje.',
   },
   en: {

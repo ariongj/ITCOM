@@ -150,6 +150,22 @@
     if (s.phone) S.phone = s.phone;
     S.email = s.email && !/\.example$/.test(s.email) ? s.email : S.email;
     S.whatsapp = String(s.whatsapp || "").replace(/\D/g, "") || S.whatsapp;
+    // Rrjetet sociale (Konfigurimet → Të përgjithshme): emri i përdoruesit ose adresa e plotë.
+    var social = function (v, base) {
+      v = String(v || "").trim();
+      if (!v) return "";
+      if (/^https:\/\//i.test(v)) return v;
+      if (/^[a-z]+:/i.test(v)) return "";
+      v = v.replace(/^@+/, "").replace(/^(www\.)?[a-z]+\.com\//i, "");
+      return /^[\w.\-\/]+$/.test(v) ? base + v : "";
+    };
+    S.social = {
+      instagram: social(s.instagram, "https://www.instagram.com/") || (S.social || {}).instagram || "",
+      facebook: social(s.facebook, "https://www.facebook.com/") || (S.social || {}).facebook || "",
+      linkedin: social(s.linkedin, "https://www.linkedin.com/company/") || (S.social || {}).linkedin || "",
+    };
+    // Modaliteti demo: fiket te CMS → Publikimi, kur lista e lansimit është e plotë.
+    if (typeof s.demoMode === "boolean") S.demo = s.demoMode;
     if (typeof s.vatRate === "number") S.vatRate = s.vatRate / 100;
     if (typeof s.freeShippingThreshold === "number") S.freeShippingFrom = s.freeShippingThreshold;
     if (s.payments) S.payments = { cod: !!s.payments.cod, card: !!s.payments.card, bank: !!s.payments.bank };
@@ -160,6 +176,28 @@
     // Faqet informuese (sipas slug-ut: returns, warranty, about, business, careers, privacy …)
     (db.pages || []).forEach(function (pg) { if (pg.published) CMS.pages[pg.slug] = { title: sq(pg.title), html: md(sq(pg.body)) }; });
 
+    // Lidhjet që stafi zgjedh në CMS (/produktet/laptope, /oferta/…, /faqe/…) → adresat e dyqanit. Pa këtë hapnin 404.
+    var catHash = {};
+    (db.categories || []).forEach(function (c) { catHash[c.slug] = sq(c.name).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); });
+    var toShop = function (raw) {
+      var h = String(raw || "").trim();
+      if (!h) return "";
+      if (/^(https?:|mailto:|tel:)/i.test(h)) return h;
+      if (/^[a-z][a-z\d+.-]*:/i.test(h) || /^\/\//.test(h)) return "";
+      h = h.replace(/^\/(?=#)/, "");
+      if (h === "#rezervo") return "#/servisi";
+      if (h.charAt(0) === "#" || /^p\//.test(h)) return h;
+      var q = h.split("?")[1] || "", p = h.split(/[?#]/)[0].replace(/\/+$/, ""), m;
+      if ((m = p.match(/^\/produkt\/([^/]+)$/))) return "p/" + (CMS.slugToId[m[1]] || m[1]) + "/";
+      if ((m = p.match(/^\/produktet\/([^/]+)$/))) return "#/kategoria/" + (catHash[m[1]] || m[1]);
+      if ((m = p.match(/^\/faqe\/([^/]+)$/))) return "#info-" + m[1];
+      if ((m = p.match(/^\/(koleksioni|oferta)\/([^/]+)$/))) return "#/" + m[1] + "/" + m[2];
+      if ((m = p.match(/^\/(?:keshilla|blog)\/([^/]+)$/))) return "#/blog/" + m[1];
+      if (p === "/produktet" && /(^|&)akcija=1/.test(q)) return "#/ofertat";
+      var FIXED = { "/ofertat": "#/ofertat", "/keshilla": "#/blog", "/blog": "#/blog", "/rezervo": "#/servisi", "/sherbimet": "#/servisi", "/servisi": "#/servisi", "/kontakt": "#info-contact", "/rreth-nesh": "#info-about", "/shporta": "#/shporta", "": "#/" };
+      return FIXED[p] || "#/produktet";
+    };
+
     // Banerët e ballinës
     var now = Date.now();
     var slides = (db.placements || [])
@@ -169,7 +207,8 @@
       })
       .sort(function (a, b) { return a.order - b.order; })
       .map(function (pl) {
-        var target = String((pl.cta && pl.cta.href) || "").replace(/^.*#/, "");
+        var dest = toShop(pl.cta && pl.cta.href);
+        var target = (dest.match(/^p\/([^/]+)\//) || [])[1] || dest.replace(/^.*#/, "");
         return {
           id: target,
           type: pl.slideType || "",
@@ -177,7 +216,7 @@
           title: sq(pl.title),
           text: sq(pl.subtitle),
           img: pl.image ? localSrc(pl.image) : "",
-          href: (pl.cta && pl.cta.href) || "",
+          href: dest,
           cta: sq(pl.cta && pl.cta.label),
           caption: pl.slideType === "launch" ? sq(pl.alt) : "",
         };
@@ -289,7 +328,7 @@
     });
     (db.placements || []).forEach(function (pl) {
       if (!live(pl)) return;
-      var item = { title: sq(pl.title), text: sq(pl.subtitle), eyebrow: sq(pl.eyebrow), image: pl.image ? localSrc(pl.image) : "", href: (pl.cta && pl.cta.href) || "", cta: sq(pl.cta && pl.cta.label), order: pl.order || 0, position: pl.position };
+      var item = { title: sq(pl.title), text: sq(pl.subtitle), eyebrow: sq(pl.eyebrow), image: pl.image ? localSrc(pl.image) : "", href: toShop(pl.cta && pl.cta.href), cta: sq(pl.cta && pl.cta.label), order: pl.order || 0, position: pl.position };
       if (pl.kind === "announcement") CMS.announcements.push({ text: item.title || item.text, href: item.href });
       else if (pl.kind === "banner") CMS.banners.push(item);
     });
@@ -330,7 +369,7 @@
         case "collection": return colById[t] ? "#/koleksioni/" + colById[t].slug : "#/produktet";
         case "product": return "p/" + t + "/";
         case "offer": { var o = (db.offers || []).find(function (x) { return x.id === t || x.slug === t; }); return o ? "#/oferta/" + o.slug : "#/ofertat"; }
-        default: return t.replace(/^\/(?=#)/, "");
+        default: return toShop(t);
       }
     };
     var mapItems = function (items) { return (items || []).map(function (it) { return { label: sq(it.label), href: link(it), children: mapItems(it.children) }; }); };

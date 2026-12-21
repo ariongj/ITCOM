@@ -54,14 +54,12 @@ export const ITCOM_SETTINGS: Settings = {
   languages: { me: false, sq: true, en: true },
   announcements: [
     T('Dërgesë falas mbi 300 €', 'Free delivery over €300'),
-    T('Pagesë në dorëzim', 'Cash on delivery'),
-    T('Me këste deri në 12 muaj', 'Up to 12 monthly instalments'),
   ],
   brandColor: '#0a6cdf',
   demoBanner: false,
   seo: {
     title: 'ITCOM — Laptopë, procesorë dhe kartela grafike',
-    description: 'Laptopë, procesorë, kartela grafike dhe PC të ndërtuara sipas porosisë. Dërgesë në gjithë Kosovën, garanci 24 muaj, pagesë me këste.',
+    description: 'Laptopë, procesorë, kartela grafike dhe PC të ndërtuara sipas porosisë. Dërgesë në gjithë Kosovën, garanci 24 muaj.',
   },
   adminEmail: 'admin@itcom.example',
   orderPrefix: 'IT-',

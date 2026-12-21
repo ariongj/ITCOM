@@ -262,7 +262,7 @@ export const rd = defineDict({
     r_damaged: 'Damaged in transit',
     r_shade: 'Wrong colour or model',
     r_size: 'Frame doesn’t fit (size)',
-    r_surplus: 'Lens adaptation issue',
+    r_surplus: 'Not compatible',
     r_mind: 'Customer changed their mind',
     r_other: 'Other',
     step_requested: 'Requested',

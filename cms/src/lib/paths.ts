@@ -1,8 +1,8 @@
 // Base-path helpers. The app runs at the domain root (Vercel/Netlify, dev server) and under a sub-path on
-// GitHub Pages (`/optika/`). react-router <Link>/navigate() already add the base (router basename); use these
+// GitHub Pages (`/ITCOM/`). react-router <Link>/navigate() already add the base (router basename); use these
 // helpers for RAW URLs only: <a href>, <iframe src>, window.open(), location.href, fetch() of public files.
 
-/** Vite base with a trailing slash, e.g. "/" or "/optika/". */
+/** Vite base with a trailing slash, e.g. "/" or "/ITCOM/". */
 export const BASE = import.meta.env.BASE_URL || '/';
 
 /** Router basename: the base without its trailing slash ("/" stays "/"). */
@@ -10,7 +10,7 @@ export const BASENAME = BASE === '/' ? '/' : BASE.replace(/\/+$/, '');
 
 const isExternal = (p: string) => /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(p);
 
-/** App path → URL under the deployment base: href('/admin/faktura/o_1001') → '/optika/admin/faktura/o_1001'. */
+/** App path → URL under the deployment base: href('/admin/faktura/o_1001') → '/ITCOM/admin/faktura/o_1001'. */
 export function href(path: string): string {
   if (!path || isExternal(path)) return path;
   const shop = itcomShopPath(path);
@@ -33,7 +33,7 @@ export function appPath(pathname: string): string {
 /**
  * ITCOM: the shop is the static site at the base. Products have real pages (p/<id>/), other views are hash routes
  * (#/blog/…, #/oferta/…, #/koleksioni/…, #/servisi) and info pages open as #info-<slug>. Storefront paths that the
- * CMS builds in the Optika style are translated here. Returns null for CMS paths (/admin…) and anything else.
+ * CMS builds are translated here. Returns null for CMS paths (/admin…) and anything else.
  */
 function itcomShopPath(path: string): string | null {
   const [p, query = ''] = path.split('?');
@@ -46,6 +46,12 @@ function itcomShopPath(path: string): string | null {
   if (/^\/(?:keshilla|savjeti|blog)\/?$/.test(p)) return '#/blog';
   if ((m = p.match(/^\/(?:koleksioni|kolekcija|kolekcije)\/([^/]+)\/?$/))) return `${preview}#/koleksioni/${m[1]}`;
   if (/^\/(?:rezervo|sherbimet|servisi)\/?$/.test(p)) return '#/servisi';
-  if (p === '/' || p.startsWith('/produktet') || p === '/kontakt' || p === '/rreth-nesh' || p === '/kerko') return '';
+  if (p === '/produktet' && /(^|&)akcija=1/.test(query)) return '#/ofertat';
+  if ((m = p.match(/^\/produktet\/([^/]+)\/?$/))) return `#/kategoria/${m[1] === 'ram' ? 'memorie-ram' : m[1]}`;
+  if (/^\/produktet\/?$/.test(p)) return '#/produktet';
+  if (/^\/ofertat\/?$/.test(p)) return '#/ofertat';
+  if (p === '/kontakt') return '#info-contact';
+  if (p === '/rreth-nesh') return '#info-about';
+  if (p === '/' || p === '/kerko') return '';
   return null;
 }

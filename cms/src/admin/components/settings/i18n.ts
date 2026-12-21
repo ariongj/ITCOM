@@ -78,6 +78,7 @@ export const T = defineDict({
     instagram: 'Instagram',
     instagram_h: 'Samo korisničko ime, bez @.',
     facebook: 'Facebook stranica',
+    linkedin: 'LinkedIn stranica',
 
     vatRate: 'Stopa PDV-a',
     vatRate_h: 'Cijene na sajtu uključuju PDV.',
@@ -259,6 +260,7 @@ export const T = defineDict({
     instagram: 'Instagram',
     instagram_h: 'Vetëm emri i përdoruesit, pa @.',
     facebook: 'Faqja në Facebook',
+    linkedin: 'Faqja në LinkedIn',
 
     vatRate: 'Norma e TVSH-së',
     vatRate_h: 'Çmimet në faqe përfshijnë TVSH-në.',
@@ -440,6 +442,7 @@ export const T = defineDict({
     instagram: 'Instagram',
     instagram_h: 'Username only, without @.',
     facebook: 'Facebook page',
+    linkedin: 'LinkedIn page',
 
     vatRate: 'VAT rate',
     vatRate_h: 'Prices on the site include VAT.',
@@ -532,7 +535,7 @@ export const T = defineDict({
     importReadError: 'Could not read the file (invalid JSON)',
     reset_t: 'Reset to original',
     reset: 'Reset demo',
-    reset_d: 'Restores the original demo catalogue (frames, sunglasses, lenses), orders, appointments and ITCOM content.',
+    reset_d: 'Restores the original demo catalogue (laptops, PC parts, accessories), orders, appointments and ITCOM content.',
     resetConfirmTitle: 'Reset demo data?',
     resetConfirmText: 'All edits, new orders and uploaded images will be deleted and replaced with the original demo data.',
     resetConfirmBtn: 'Reset',

@@ -51,10 +51,10 @@ export function newDiscount(kind: DiscountKind, now = new Date()): Discount {
   return base;
 }
 
-const WORDS = ['MIFTARI', 'OPTIKA', 'SYZE', 'DIELLI', 'LENTE', 'KORNIZA', 'MIRESEVINI', 'VERA', 'SHKOLLA', 'DIMRI'];
+const WORDS = ['ITCOM', 'LAPTOP', 'GAMING', 'PCMONTIM', 'BIZNES', 'STUDENT', 'MIRESEVINI', 'VERA', 'SHKOLLA', 'DIMRI'];
 const ALNUM = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-/** A memorable, unique code — WORD + value (MIFTARI15) when free, otherwise MIFTARI-XXXXX. */
+/** A memorable, unique code — WORD + value (ITCOM15) when free, otherwise ITCOM-XXXXX. */
 export function generateCode(d: Pick<Discount, 'id' | 'valueType' | 'value' | 'kind'>, all: Discount[], current?: string) {
   const v = d.kind === 'shipping' || d.kind === 'bxgy' ? '' : String(Math.round(d.value || 0) || '');
   const words = [...WORDS].sort(() => Math.random() - 0.5);
@@ -65,10 +65,10 @@ export function generateCode(d: Pick<Discount, 'id' | 'valueType' | 'value' | 'k
   for (let i = 0; i < 50; i++) {
     let s = '';
     for (let k = 0; k < 5; k++) s += ALNUM[Math.floor(Math.random() * ALNUM.length)];
-    const c = `MIFTARI-${s}`;
+    const c = `ITCOM-${s}`;
     if (!isDuplicateCode(c, all, d.id)) return c;
   }
-  return `MIFTARI-${Date.now().toString(36).toUpperCase()}`;
+  return `ITCOM-${Date.now().toString(36).toUpperCase()}`;
 }
 
 export const CODE_RE = /^[A-Z0-9_-]{3,32}$/;
