@@ -126,6 +126,7 @@ A 3D configurator at `#builder` (menu button **Ndërto PC**, home banner, or `in
 - **Totals**: price, instalments (only when enabled), power meter, optional assembly service (`srv-assembly` in `window.SERVICES`, 39 €), one click to add the whole PC to the cart.
 - **Share and ask**: "Ndaj" copies (or, on phones, shares) a link such as `#builder=cp-9600x,mb-tufb650,…~1~ff3b9a~1` (parts in step order, case colour, RGB, assembly) that opens the same configuration with current prices; parts no longer sold are replaced and named in a notice. "Pyet ekipin" opens the request form with the parts list, total and link filled in.
 - **PC in the cart**: the build stays one configuration (name, exact parts list with slots, price per PC, number of PCs, "Hap në konfigurues", remove with undo). Its parts remain separate cart lines tagged with `pc` (so stock, discounts and VAT work as usual; stored in `itcom:pcs`); the checkout summary shows one line per PC, the order texts tag each part with its PC and the CMS order line carries it in `options`.
+- The builder has its own history entry: the phone's Back button (or "Dyqani") closes it and returns to the page the customer came from. Without WebGL it shows the rendered photo of the chosen case and hides the 3D controls
 - **Accounts**: sign up / sign in from the header, save builds (with a snapshot of the 3D view), reopen them or add them to the cart later. Checkout is pre-filled from the account. **Demo only**: accounts live in the browser's `localStorage`, passwords are stored as SHA-256 hashes, there is no server.
 
 The builder is a full-screen dialog: the page behind it is inert (Tab stays inside), Escape closes it and focus returns to the button that opened it. Monthly instalments are shown only when the store has them enabled. The 3D code loads only when the builder opens (or early, for the home-page preview). three.js r160 is vendored in `js/vendor/` (MIT).
@@ -254,7 +255,7 @@ Photos on a white or transparent background look best. If an image is missing, t
 
 ## Test before publishing
 
-`node scripts/smoke.mjs` (needs Playwright with Chromium) serves the repository itself, opens 17 views at 6 widths (360–1440 px) and checks for JavaScript errors, missing files, horizontal overflow, broken images, invisible button text and unstyled fields. It then runs search, an order, the PC builder with a shared link, a service booking, and the CMS links with demo mode off. It takes under a minute and exits with an error if anything fails. `AXE=/path/to/axe.min.js` adds an accessibility check of every view.
+`node scripts/smoke.mjs` (needs Playwright with Chromium) serves the repository itself, opens 17 views at 6 widths (360–1440 px) and checks for JavaScript errors, missing files, horizontal overflow, broken images, invisible button text and unstyled fields. It then runs search, an order, the PC builder with a shared link and the Back button, a service booking, and the CMS links with demo mode off. It takes under a minute and exits with an error if anything fails. `AXE=/path/to/axe.min.js` adds an accessibility check of every view.
 
 ## Single‑file build
 

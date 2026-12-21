@@ -177,7 +177,9 @@
   const scene = () => sceneOf(st);
   // Gjatë ndërrimit pamja e mëparshme zbehet me një shënim të shkurtër, që të mos ngatërrohet me zgjedhjen e re.
   let updTimer = 0, afterBuild = null;
+  let failed = false; // 3D nuk u hap në këtë pajisje
   function update3d(after) {
+    if (failed) return fallbackPoster();
     if (after) afterBuild = after;
     if (!viewer || pending) return;
     pending = true;
@@ -199,6 +201,15 @@
     if (!ref) return "";
     return `<figure class="builder__poster ${cls}"><img src="assets/builds/${ref.key}-720.webp" alt="Pamje orientuese e PC-së në kasën ${esc(byId[st.parts.case]?.name || "")}" width="720" height="600" /><figcaption>${caption}</figcaption></figure>`;
   }
+  // Pa WebGL: fotoja e konfigurimit me të njëjtën kasë (render i të njëjtit model), me emrin e saktë; lista mbetet funksionale.
+  function fallbackPoster() {
+    root.classList.add("no-3d"); // rrotullimi dhe pamja e plotë nuk kanë kuptim për një foto
+    const caseName = byId[st.parts.case]?.name || "";
+    const ref = PRESETS.find((p) => p.parts.case === st.parts.case && (p.color || 0) === (st.color || 0)) || PRESETS.find((p) => p.parts.case === st.parts.case);
+    $("#bLoading").innerHTML = ref
+      ? `<figure class="builder__poster"><img src="assets/builds/${ref.key}-720.webp" alt="Pamje orientuese e PC-së në kasën ${esc(caseName)}" width="720" height="600" /><figcaption>Pamje orientuese · ${esc(caseName)}. Pamja 3D nuk ngarkohet në këtë pajisje; konfigurimi funksionon njësoj.</figcaption></figure>`
+      : "Pamja 3D nuk mund të ngarkohet në këtë pajisje. Mund ta ndërtoni PC‑në edhe pa të.";
+  }
   function load3d() {
     if (loading) return loading;
     $("#bLoading").innerHTML = posterFigure("Duke ngarkuar modelin 3D…", "is-loading") || "Duke ngarkuar modelin 3D…";
@@ -210,12 +221,8 @@
       $("#bLoading").hidden = true;
     }).catch((err) => {
       console.error(err);
-      // Pa WebGL: fotoja e konfigurimit me të njëjtën kasë (render i të njëjtit model), me emrin e saktë; lista mbetet funksionale.
-      const caseName = byId[st.parts.case]?.name || "";
-      const ref = PRESETS.find((p) => p.parts.case === st.parts.case);
-      $("#bLoading").innerHTML = ref
-        ? `<figure class="builder__poster"><img src="assets/builds/${ref.key}-720.webp" alt="Pamje orientuese e PC-së në kasën ${esc(caseName)}" width="720" height="600" /><figcaption>Pamje orientuese · ${esc(caseName)}. Pamja 3D nuk ngarkohet në këtë pajisje; konfigurimi funksionon njësoj.</figcaption></figure>`
-        : "Pamja 3D nuk mund të ngarkohet në këtë pajisje. Mund ta ndërtoni PC‑në edhe pa të.";
+      failed = true;
+      fallbackPoster();
     });
     return loading;
   }
@@ -289,14 +296,20 @@
     root.hidden = false;
     setBackground(true);
     document.body.classList.add("builder-open");
-    if (location.hash !== "#builder") { try { history.replaceState(null, "", location.pathname + location.search + "#builder"); } catch { /* ignore */ } }
+    // Konfiguruesi ka hyrjen e vet në histori: butoni "Prapa" i telefonit e mbyll dhe faqja mbetet aty ku ishte.
+    if (location.hash !== "#builder") {
+      const url = location.pathname + location.search + "#builder";
+      try { if (location.hash.startsWith("#builder=")) history.replaceState(history.state, "", url); else history.pushState({ builder: 1 }, "", url); } catch { /* ignore */ }
+    }
     renderPresets();
     renderAll();
     load3d().then(() => { viewer?.resume(); update3d(); });
     $("#bClose").focus();
     requestAnimationFrame(() => { if (!root.hidden && !root.contains(document.activeElement)) $("#bClose").focus(); });
   }
-  function close() {
+  // hide(): vetëm pamja. close(): edhe adresa, duke u kthyer te faqja nga erdhi klienti; `after` thirret pasi të jetë kthyer.
+  function hide() {
+    if (root.hidden) return;
     root.classList.remove("is-full");
     $("#bFull").setAttribute("aria-pressed", "false");
     $("#bFull span").textContent = "Pamje e plotë";
@@ -306,9 +319,21 @@
     if (opener && opener.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
     opener = null;
     viewer?.pause();
-    if (location.hash === "#builder") { try { history.replaceState(null, "", location.pathname + location.search); } catch { /* ignore */ } }
   }
+  function close(after) {
+    hide();
+    if (location.hash === "#builder" && history.state?.builder) {
+      if (after) window.addEventListener("popstate", () => setTimeout(after, 0), { once: true });
+      history.back();
+      return;
+    }
+    if (location.hash === "#builder") { try { history.replaceState(null, "", location.pathname + location.search); } catch { /* ignore */ } }
+    after?.();
+  }
+  const isBuilderUrl = () => location.hash === "#builder" || location.hash.startsWith("#builder=");
+  ["popstate", "hashchange"].forEach((ev) => window.addEventListener(ev, () => { if (!isBuilderUrl()) hide(); }));
   A.openBuilder = open;
+  A.hideBuilder = hide;
   // Kur fokusi bie në faqe (p.sh. pas rindërtimit të pamjes pas konfiguruesit), kthehet te butoni "Dyqani".
   root.addEventListener("focusout", (e) => {
     if (root.hidden || (e.relatedTarget && root.contains(e.relatedTarget))) return;
@@ -437,7 +462,7 @@
     const preset = PRESETS.find((p) => SLOTS.every((s) => p.parts[s.key] === st.parts[s.key]));
     const pc = A.addPc({ name: preset ? `PC ${preset.name}` : undefined, parts: { ...st.parts }, color: st.color, rgb: st.rgb, assembly: st.assembly });
     if (!pc) return;
-    A.toast(`PC‑ja u shtua në shportë si një konfigurim — ${fmt(total())}`, { label: "Shiko shportën", fn: () => { close(); A.openCart(); } });
+    A.toast(`PC‑ja u shtua në shportë si një konfigurim — ${fmt(total())}`, { label: "Shiko shportën", fn: () => close(() => A.openCart()) });
   }
 
   function thumbnail() {
@@ -487,7 +512,7 @@
     else if ("brgb" in d) { st.rgb = d.brgb || null; renderLook(); update3d(); persist(); }
   });
   root.addEventListener("change", (e) => { if (e.target.id === "bAsm") { st.assembly = e.target.checked; renderSummary(); persist(); } });
-  $("#bClose").addEventListener("click", close);
+  $("#bClose").addEventListener("click", () => close());
   $("#bAdd").addEventListener("click", addAllToCart);
   $("#bSave").addEventListener("click", saveBuild);
   $("#bShare").addEventListener("click", shareBuild);

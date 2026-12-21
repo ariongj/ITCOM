@@ -114,7 +114,22 @@ const flows = {
     await p.click('#bAdd'); await p.waitForTimeout(150); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
     ok('Escape e mbyll', await p.evaluate(() => document.querySelector('#builder').hidden && !document.querySelector('main').inert));
     ok('PC-ja u shtua', (await p.locator('#cartList .pcgroup').count()) === 1);
-    ok('konfiguruesi · gabime', !p.errs.length && !q.errs.length, [...p.errs, ...q.errs]);
+    // Butoni "Prapa" i telefonit e mbyll konfiguruesin dhe klienti mbetet te faqja nga erdhi; pastaj porosia vazhdon.
+    const k = await open('#/kategoria/laptope', { width: 390, height: 844 });
+    const seen = () => k.evaluate(() => ({ url: location.hash, builder: !document.querySelector('#builder').hidden, inert: document.querySelector('main').inert, h1: document.querySelector('#resultsTitle').textContent }));
+    await k.evaluate(() => ITCOM.openBuilder()); await k.waitForTimeout(150);
+    ok('konfiguruesi ka adresën e vet', (await seen()).url === '#builder', await seen());
+    await k.goBack(); await k.waitForTimeout(200);
+    const back = { url: '#/kategoria/laptope', builder: false, inert: false, h1: 'Laptopë' };
+    ok('"Prapa" e mbyll konfiguruesin', JSON.stringify(await seen()) === JSON.stringify(back), await seen());
+    await k.goForward(); await k.waitForTimeout(200); ok('"Para" e hap përsëri', (await seen()).builder, await seen());
+    await k.click('#bClose'); await k.waitForTimeout(250);
+    ok('"Dyqani" kthen te e njëjta faqe', JSON.stringify(await seen()) === JSON.stringify(back), await seen());
+    await k.evaluate(() => ITCOM.openBuilder()); await k.click('[data-bpreset="g4k"]'); await k.waitForTimeout(150);
+    ok('fotoja ndjek konfigurimin', (await k.locator('#bLoading img').getAttribute('src')).includes('g4k'), await k.locator('#bLoading img').getAttribute('src'));
+    await k.click('#bAdd'); await k.waitForTimeout(150); await k.click('#toast button'); await k.waitForTimeout(350);
+    ok('"Shiko shportën" hap shportën', await k.evaluate(() => document.querySelector('#cart').classList.contains('open') && document.querySelector('#builder').hidden && !document.querySelector('main').inert), await seen());
+    ok('konfiguruesi · gabime', !p.errs.length && !q.errs.length && !k.errs.length, [...p.errs, ...q.errs, ...k.errs]);
   },
   async terminet() {
     const p = await open('#/servisi');

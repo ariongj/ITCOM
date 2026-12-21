@@ -500,6 +500,8 @@
   const payMethods = () => PAY_METHODS.filter(([k]) => S.payments?.[k]);
   // Logot e kartave (Visa: Simple Icons, CC0; Mastercard: dy rrathët në ngjyrat zyrtare). Markat u përkasin pronarëve.
   const CARD_LOGOS = `<span class="cards"><svg class="cards__mc" viewBox="0 0 38 24" role="img" aria-label="Mastercard"><circle cx="13" cy="12" r="10" fill="#EB001B"/><circle cx="25" cy="12" r="10" fill="#F79E1B"/><path d="M19 4a10 10 0 0 1 0 16 10 10 0 0 1 0-16z" fill="#FF5F00"/></svg><svg class="cards__visa" viewBox="0 8.124 24 7.751" role="img" aria-label="Visa"><path fill="#1A1F71" d="M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z"/></svg></span>`;
+  // Një fjali për pagesën kudo në dyqan: vetëm mënyrat e aktivizuara në CMS, përndryshe konfirmimi me telefon.
+  const payLine = () => (payMethods().length ? `Mënyrat e pagesës: ${payMethods().map(([, t]) => t.toLowerCase()).join(", ")}.` : "Mënyrën e pagesës e konfirmojmë me telefon; asnjë pagesë nuk merret online.");
   const cardOn = () => !!S.payments?.card;
   const cardBlock = () => !cardOn() && !DEMO ? "" : `<div class="paycard">
       <span class="paycard__label">Pagesë me kartë${cardOn() ? "" : " · koncept"}</span>
@@ -1313,6 +1315,7 @@
     routed = location.pathname + location.hash;
     const under = () => { if (!view) { if (pid) renderProduct(pid); else showView("home"); } };
     closeCart(); closeFilters(); hideSuggest(); toggleMega(false);
+    if (h !== "builder" && !h.startsWith("builder=")) window.ITCOM.hideBuilder?.();
     if (h === "builder") { under(); window.ITCOM.openBuilder?.(); return; }
     // Lidhje e ndarë e një konfigurimi: #builder=<pjesët>~<ngjyra>~<rgb>~<montimi>
     if (h.startsWith("builder=")) { under(); window.ITCOM.openBuilder?.({ code: h.slice(8) }); return; }
@@ -1431,7 +1434,7 @@
         <ul>
           <li>Pas porosisë ju kontaktojmë në telefon për ta konfirmuar.</li>
           <li>Korrieri ju telefonon para se të vijë te adresa juaj.</li>
-          <li>Paguani në dorëzim, me para në dorë ose me kartelë.</li>
+          <li>${payLine()}</li>
           <li>Kontrolloni paketimin para se ta pranoni. Nëse është i dëmtuar, mos e pranoni dhe na lajmëroni.</li>
         </ul>`,
     },
@@ -1502,7 +1505,7 @@
         <p class="lead">Për kompani, institucione dhe shkolla që blejnë rregullisht.</p>
         <ul>
           <li>Çmime për sasi dhe oferta të personalizuara.</li>
-          <li>Faturë me TVSH dhe pagesë me transfertë bankare.</li>
+          <li>Faturë me TVSH; kushtet e pagesës caktohen me ofertën.</li>
           <li>Konfigurim i pajisjeve, instalim në vend dhe mirëmbajtje.</li>
           <li>Një person kontakti për të gjitha porositë tuaja.</li>
         </ul>
@@ -1525,7 +1528,7 @@
         <h3>Dërgesa dhe pagesa</h3>
         <ul>
           <li>Dërgojmë në gjithë Kosovën, zakonisht brenda 1–2 ditëve pune. Ose merreni falas në dyqan.</li>
-          <li>Pagesa bëhet në dorëzim ose me transfertë bankare. Nuk ruajmë të dhëna kartelash.</li>
+          <li>${payLine()} Nuk ruajmë të dhëna kartelash.</li>
         </ul>
         <h3>Kthimi dhe garancia</h3>
         <ul>
@@ -2366,7 +2369,7 @@
       }
       const number = window.CMS?.saveOrder({ lines: cart.map((l) => ({ product: byId[l.id], qty: l.qty, ...(l.pc ? { pc: pcName(l) } : {}) })), form: fields, totals: t, delivery: delivery(), pay: form.elements.pay.value })
         || "ITC-" + Date.now().toString(36).toUpperCase().slice(-6);
-      try { sessionStorage.setItem("itcom:last-order", JSON.stringify({ number, total: t.total, email: fields.email, items: cart.map((l) => `${l.qty} × ${byId[l.id].name}${l.pc ? ` [${pcName(l)}]` : ""}`), delivery: delivery() })); } catch { /* ignore */ }
+      try { sessionStorage.setItem("itcom:last-order", JSON.stringify({ number, total: t.total, email: fields.email, items: cartBlocks().map((b) => (b.pc ? `${b.lines[0].qty} × ${pcName(b.lines[0])} (konfigurim me ${b.lines.length} pjesë)` : `${b.line.qty} × ${byId[b.line.id].name}`)), delivery: delivery() })); } catch { /* ignore */ }
       cart = [];
       pcs = {};
       promo = "";
@@ -2653,9 +2656,9 @@
       if (!id) { toast("Kërkesa nuk u dërgua. Provoni përsëri ose na telefononi."); return; }
       form.outerHTML = `<div class="card-box booking booking--done" tabindex="-1" id="bookDone">
         <div class="done__icon">${svg(ICON.check)}</div>
-        <h2>Kërkesa u dërgua</h2>
+        <h2>${demoNote() ? "Kërkesa provë u ruajt" : "Kërkesa u dërgua"}</h2>
         <p><b>${esc(sv.name)}</b><br>${fmtDay(start.toISOString())}, ora ${v("time")}</p>
-        <p class="muted">Ju telefonojmë në ${esc(v("phone"))} për ta konfirmuar terminin.</p>
+        ${demoNote() || `<p class="muted">Ju telefonojmë në ${esc(v("phone"))} për ta konfirmuar terminin.</p>`}
         <a class="btn btn--primary" href="#/">Kthehu te dyqani</a>
       </div>`;
       $("#bookDone").focus();
@@ -2666,19 +2669,23 @@
   function renderDone(number) {
     let o = null;
     try { o = JSON.parse(sessionStorage.getItem("itcom:last-order") || "null"); } catch { /* ignore */ }
-    showView("done", "Porosia u pranua · ITCOM");
+    // Pa kanal porosish kërkesa nuk i arrin askujt: e themi qartë, në vend të një konfirmimi të rremë.
+    const note = demoNote();
+    const title = note ? "Porosia provë u ruajt" : "Porosia u pranua";
+    showView("done", `${title} · ITCOM`);
     $("#viewDone").innerHTML = `
       ${steps(3)}
       <div class="done">
         <div class="done__icon">${svg(ICON.check)}</div>
-        <h1>Porosia u pranua</h1>
+        <h1>${title}</h1>
         <p class="muted">Numri i porosisë</p>
         <code class="done__no">${esc(number || o?.number || "")}</code>
         ${o ? `<ul class="done__items">${o.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><p>Totali <b>${fmt(o.total)}</b>${o.delivery === "pickup" ? " · marrje në dyqan" : ""}.</p>` : ""}
+        ${note}
         <ol class="done__next">
           <li>Ju telefonojmë brenda ditës së punës për ta konfirmuar porosinë.</li>
           <li>${o?.delivery === "pickup" ? "Ju lajmërojmë kur porosia të jetë gati në dyqan." : "Korrieri ju telefonon para se të vijë te adresa juaj."}</li>
-          <li>Paguani në dorëzim ose me transfertë, sipas zgjedhjes suaj.</li>
+          <li>${payLine()}</li>
         </ol>
         <a class="btn btn--primary btn--lg" href="#/">Vazhdo blerjen</a>
       </div>`;

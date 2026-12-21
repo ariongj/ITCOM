@@ -2848,3 +2848,24 @@ p.footer__demo { margin-block: 0; margin-inline: auto; }
 }
 /* Footer: vija dhe shënimi ndjekin gjerësinë e faqes */
 p.footer__demo { max-width: var(--container); }
+/* Konfiguruesi: fotoja gjatë ngarkimit (ose pa 3D) shihet e plotë, me skaje të buta */
+.builder__poster { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; align-items: center; }
+.builder__poster img { width: auto; height: auto; max-width: 100%; max-height: 100%; min-height: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 8%, #000 90%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 8%, #000 90%, transparent); mask-composite: intersect; }
+.builder__loading { inset: 0 0 100px; grid-template-rows: minmax(0, 1fr); }
+.builder.no-3d .builder__tools, .builder.no-3d .builder__hint { display: none; }
+@media (max-width: 760px) {
+  /* Shënimi rri nën model, në një rresht, dhe nuk e mbulon më */
+  .builder__hint { position: static; max-width: none; padding: 4px 12px 8px; border-radius: 0; background: none; backdrop-filter: none; font-size: 12px; text-align: center; }
+  .builder__hintx { display: none; }
+  .builder__loading { inset: 0 0 124px; padding: 8px 12px 0; }
+  .builder.no-3d .builder__loading { inset-block-end: 100px; padding-bottom: 6px; }
+  .builder__poster { gap: 4px; }
+  .builder__poster figcaption { font-size: 12px; line-height: 1.35; }
+}
+/* Totali nuk prek butonin "Ruaj" */
+@media (max-width: 440px) {
+  .bactions #bSave { width: 44px; padding: 0; font-size: 0; justify-content: center; }
+  .bactions #bSave .icon { margin: 0; }
+}

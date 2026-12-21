@@ -166,7 +166,7 @@ We choose products carefully, describe them with accurate specifications and hel
       `Për kompani, institucione dhe shkolla që blejnë rregullisht.
 
 - Çmime për sasi dhe oferta të personalizuara.
-- Faturë me TVSH dhe pagesë me transfertë bankare.
+- Faturë me TVSH; kushtet e pagesës caktohen me ofertën.
 - Konfigurim i pajisjeve, instalim në vend dhe mirëmbajtje.
 - Një person kontakti për të gjitha porositë tuaja.
 
@@ -174,7 +174,7 @@ Kërkoni ofertë te seksioni ITCOM Business në fund të faqes, ose na kontakton
       `For companies, institutions and schools that buy regularly.
 
 - Volume pricing and tailored quotes.
-- VAT invoices and payment by bank transfer.
+- VAT invoices; payment terms are set in the quote.
 - Device setup, on-site installation and maintenance.
 - One contact person for all your orders.
 
@@ -198,7 +198,7 @@ If you would like to work with us in sales, service or logistics, get in touch a
 ### Dërgesa dhe pagesa
 
 - Dërgojmë në gjithë Kosovën, zakonisht brenda 1–2 ditëve pune. Ose merreni falas në dyqan.
-- Pagesa bëhet në dorëzim ose me transfertë bankare. Nuk ruajmë të dhëna kartelash.
+- Mënyrën e pagesës e konfirmojmë me telefon; asnjë pagesë nuk merret online. Nuk ruajmë të dhëna kartelash.
 
 ### Kthimi dhe garancia
 
@@ -215,7 +215,7 @@ If you would like to work with us in sales, service or logistics, get in touch a
 ### Delivery and payment
 
 - We deliver across Kosovo, usually within 1–2 working days. Or pick it up free in store.
-- Payment is cash on delivery or bank transfer. We do not store card details.
+- We confirm the payment method by phone; no payment is taken online. We do not store card details.
 
 ### Returns and warranty
 
