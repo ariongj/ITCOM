@@ -1,5 +1,5 @@
 /* Kontrolli i shpejtë i dyqanit para publikimit: node scripts/smoke.mjs
- * Hap pamjet kryesore në 5 gjerësi dhe kalon rrugët që nuk duhet të prishen: kërkimi, shporta, konfigurimi PC,
+ * Hap pamjet kryesore në 6 gjerësi dhe kalon rrugët që nuk duhet të prishen: kërkimi, shporta, konfigurimi PC,
  * lidhja e ndarë, porosia, terminet, lidhjet e CMS-it dhe modaliteti demo. Kërkon Playwright me Chromium.
  * Me AXE=/rruga/axe.min.js kontrollon edhe qasshmërinë e çdo pamjeje. */
 import http from 'node:http';
@@ -142,7 +142,7 @@ const flows = {
 };
 
 const t0 = Date.now();
-const jobs = [...[360, 390, 768, 1024, 1440].map((w) => () => views(w)), ...Object.entries(flows).map(([n, f]) => () => f().catch((e) => ok(n, false, e.message.split('\n')[0])))];
+const jobs = [...[360, 390, 430, 768, 1024, 1440].map((w) => () => views(w)), ...Object.entries(flows).map(([n, f]) => () => f().catch((e) => ok(n, false, e.message.split('\n')[0])))];
 await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) { const j = jobs.shift(); try { await j(); } catch (e) { ok('pamjet', false, e.message.split('\n')[0]); } } }));
 await browser.close(); server.close();
 console.log(`${pass} kontrolle në rregull, ${fails.length} gabime (${Math.round((Date.now() - t0) / 1000)} s)`);

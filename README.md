@@ -254,7 +254,7 @@ Photos on a white or transparent background look best. If an image is missing, t
 
 ## Test before publishing
 
-`node scripts/smoke.mjs` (needs Playwright with Chromium) serves the repository itself, opens 17 views at 5 widths and checks for JavaScript errors, missing files, horizontal overflow, broken images, invisible button text and unstyled fields. It then runs search, an order, the PC builder with a shared link, a service booking, and the CMS links with demo mode off. It takes about 40 seconds and exits with an error if anything fails. `AXE=/path/to/axe.min.js` adds an accessibility check of every view.
+`node scripts/smoke.mjs` (needs Playwright with Chromium) serves the repository itself, opens 17 views at 6 widths (360–1440 px) and checks for JavaScript errors, missing files, horizontal overflow, broken images, invisible button text and unstyled fields. It then runs search, an order, the PC builder with a shared link, a service booking, and the CMS links with demo mode off. It takes under a minute and exits with an error if anything fails. `AXE=/path/to/axe.min.js` adds an accessibility check of every view.
 
 ## Single‑file build
 
