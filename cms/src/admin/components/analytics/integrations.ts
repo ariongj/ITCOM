@@ -34,7 +34,7 @@ export const KIND_META: Record<IntegrationKind, KindMeta> = {
     title: T('Kartično plaćanje', 'Pagesa me kartelë', 'Card payments'),
     desc: T('Online plaćanje karticom, autorizacija, naplata i povrat novca. CMS čuva samo reference transakcija, nikad brojeve kartica.', 'Pagesë online me kartelë, autorizim, capture dhe rimbursim. CMS ruan vetëm referenca transaksioni, jo numra kartash.', 'Online card payments, authorisation, capture and refunds. The CMS stores transaction references only, never card numbers.'),
     providers: [
-      { id: 'bank', name: 'ProCredit Bank Kosovo · e-commerce', note: T('Ugovor sa bankom na Kosovu', 'Kontratë me bankën në Kosovë', 'Contract with a Kosovo bank') },
+      { id: 'bank', name: 'Banka · e-commerce', note: T('Ugovor sa bankom na Kosovu', 'Kontratë me bankën në Kosovë', 'Contract with a Kosovo bank') },
       { id: 'teb', name: 'TEB Kosova · POS virtual', note: T('Virtuelni POS banke', 'POS virtual i bankës', 'The bank’s virtual POS') },
       { id: 'raiffeisen', name: 'Raiffeisen Bank Kosovo · e-commerce', note: T('E-commerce servis banke', 'Shërbimi e-commerce i bankës', 'The bank’s e-commerce service') },
     ],

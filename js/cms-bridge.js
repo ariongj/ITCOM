@@ -164,7 +164,7 @@
       facebook: social(s.facebook, "https://www.facebook.com/") || (S.social || {}).facebook || "",
       linkedin: social(s.linkedin, "https://www.linkedin.com/company/") || (S.social || {}).linkedin || "",
     };
-    // Modaliteti demo: fiket te CMS → Publikimi, kur lista e lansimit është e plotë.
+    // Versioni prezantues: fiket te CMS → Publikimi, kur lista e lansimit është e plotë.
     if (typeof s.demoMode === "boolean") S.demo = s.demoMode;
     if (typeof s.vatRate === "number") S.vatRate = s.vatRate / 100;
     if (typeof s.freeShippingThreshold === "number") S.freeShippingFrom = s.freeShippingThreshold;

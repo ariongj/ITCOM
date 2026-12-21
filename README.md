@@ -21,7 +21,7 @@ The store's interface and product content are in **Albanian** (prices formatted 
 - Full catalogue architecture: nine groups (Laptopë & kompjuterë, Komponentë PC, Monitorë & imazh, Periferikë & gaming, Audio & video, Rrjet & ruajtje, Printim & zyrë, Telefona & tabletë, Aksesorë & energji) with their subcategories, in `js/categories.js` or managed in the CMS (Përmbajtja → Menutë → **Kategoritë**)
 - Every category has a destination: categories with products open the catalogue (group pages combine them, with subcategory links); the others open their own page with a quote request and, for PC parts, the 3D configurator. Nothing shows products that ITCOM does not list yet
 - Category strip: arrows, swipe, trackpad and mouse drag (a click after dragging does not open the category)
-- Footer social icons (Instagram, Facebook, LinkedIn): links only when `STORE.social` has the profile address; in the demo they show as "së shpejti" without empty links
+- Footer social icons (Instagram, Facebook, LinkedIn): links only when `STORE.social` has the profile address; in the presentation version only the icons show, without empty links
 - Mega-menu "Të gjitha kategoritë" (click, keyboard focus, Escape) with an accordion on phones; dark category bar (Laptopë & PC, Komponentë, Aksesorë, Ndërto PC, Ofertat); swipeable category strip with arrows and a progress bar; `#/kategorite` lists everything
 - Hero without the sidebar: wider slide, GPU and ITCOM Business boxes kept. Slides by purpose: **product** (model, configuration, price), **launch** (no price, e.g. RTX 50 → filtered series), **collection** (ambient photo), **offer** (real terms and end date); pause button, swipe, arrows, reduced motion
 - Collections by use (students, creators, gaming, business): cards with context photo and tagline; the collection page has an intro, the products with filters, "Si i zgjodhëm" and a help button
@@ -38,11 +38,11 @@ The store's interface and product content are in **Albanian** (prices formatted 
 **Visual finish** (visual report "Raundi 05", 4 November 2026)
 - Hero slider: 5 seconds per banner. Three lines under the slide fill from left to right, driven by the same timer that changes the slide; clicking a line or an arrow, or swiping, opens that banner and restarts the line. Hover or keyboard focus holds the slide for reading, a hidden browser tab does not advance it, and with reduced motion it only changes by hand. Slides cross-fade with a slight shift in one grid cell, so the box never changes height. There is no Pause/Play button in the composition; a keyboard-only pause control appears when focused (WCAG 2.2.2)
 - The two side boxes: "Fuqia që zgjedh ti." (graphics cards, dark crop, opens the category) and "Pajise ekipin. Thjeshto punën." (real workspace photo with a blue overlay, opens the business quote form); equal sizes, below the slider on phones
-- Hot Deals: 8 offers. Six are demo offers (`demoOffer: true` in `js/products.js`, "Ofertë demo" in the CMS Hot Deals card): their base price is illustrative and they are labelled "Ofertë demo" in the section and "zbritje demo" on the product page. Replace them with approved offers before selling
-- Product page: actions (Krahaso, Ruaj) at the top, then model, configuration, price, demo/VAT note, stock, variants, quantity + "Shto në shportë" in one row, "Pyet për këtë produkt", delivery and warranty, and a card payment block. The gallery is shorter (4:3) with thumbnails in the same card
+- Hot Deals: 8 offers. Six have an illustrative old price (`demoOffer: true` in `js/products.js`) and are marked "Për miratim" in CMS → Hot Deals. Replace them with approved offers before selling
+- Product page: actions (Krahaso, Ruaj) at the top, then model, configuration, price, VAT note, stock, variants, quantity + "Shto në shportë" in one row, "Pyet për këtë produkt", delivery and warranty, and a card payment block. The gallery is shorter (4:3) with thumbnails in the same card
 - Card payments (Visa / Mastercard): the block on the product page says "koncept · mënyrat dhe ofruesi ende nuk janë konfirmuar" until card payment is switched on in CMS → Cilësimet → Pagesat; checkout then offers "Pagesë me kartë" with the card logos. No card number is ever asked for on the site: the provider's own form or link is used once a provider is chosen
 - Header: one wide search field with an icon and a blue "Kërko" button; account, compare and saved items are icons of the same size, the cart keeps its total
-- CMS → Online Store → **Hot Deals**: the offers the shop shows, in the shop's order (pinned, discount %, saving, freshness; at most 12), with pin, valid-until, exclude and demo controls on each row, plus the discounted products that do not qualify and why. Configurator-only parts are left out, as in the shop
+- CMS → Online Store → **Hot Deals**: the offers the shop shows, in the shop's order (pinned, discount %, saving, freshness; at most 12), with pin, valid-until, exclude and "Për miratim" controls on each row, plus the discounted products that do not qualify and why. Configurator-only parts are left out, as in the shop
 - Landing page 3D preview: the "Ndërto PC" band shows the configurator's live 3D model (drag to rotate, slow auto-rotation) with ready builds as chips (Gaming 1080p, Gaming 1440p, 4K dhe krijues), the main parts and their total; "Hap konfiguruesin 3D" opens the configurator with that build. The first thing shown is a render of that same 3D build (`assets/builds/<preset>-720|1200.webp`, same camera and framing), so the live model takes over without a jump. The live model loads quietly once the page is idle (or when the band comes within 600 px), skipped on Save‑Data/2G; it draws only while on screen (capped at about 30 fps), pauses when the configurator opens, steps back on narrow frames so the case is never cut off, does not zoom on the mouse wheel and lets phones scroll past it. Without WebGL the render stays. Re-render the images after changing the presets or the model: open the shop with WebGL, create a 1200×1000 `createViewer(el, { preview: true })` and `snapshot('image/png')` each `ITCOM.builder.presets` entry
 - ITCOM Business visual: three clean product tiles from the catalogue (LG 34" ultrawide monitor across the top, ThinkPad X1 Carbon and Poly Blackwire 3320 headset below), each linking to its product page
 - Saved list (Të ruajturat): "Kërko ofertë për listën" sends the list as a quote request (one line per product with SKU, quantities editable; tagged `lista-e-ruajtur`), and "Kopjo lidhjen e listës" copies a `#/lista/…` link that opens the same products for a colleague, with "Ruaj të gjitha" and a quote button
@@ -74,8 +74,8 @@ The store's interface and product content are in **Albanian** (prices formatted 
 - Grid / list switch (remembered); the list view shows the key specifications next to price, stock and button
 - "Shikuar së fundi" (recently viewed) on the catalogue and product pages, with "Pastro listën"
 
-**Demo data and automatic checks** (report "Raundi 03", p. 17–18)
-- Demo prices and stock are marked visibly: a "Demo" bar above the header and a note under the price on product pages. Turn it off in CMS → Publikimi → Gati për lansim once the prices and stock are real
+**Presentation version and automatic checks** (report "Raundi 03", p. 17–18)
+- Until the shop opens for customers, one line in the footer says that prices, offers and stock are illustrative, and one line beside an order or booking says that it is kept in this browser (only while no order channel is connected). Open the shop in CMS → Publikimi → Gati për lansim once the prices and stock are real
 - The shop never shows an old price that is not higher than the current price
 - `node scripts/check-catalog.mjs` checks the static catalogue and the published CMS version. It fails on a duplicate SKU, the same product listed twice, a negative price, an old price that is not higher, a broken photo path, an unknown category or an empty category. `scripts/build-pages.mjs` runs it first and stops on errors
 - CMS → Publikimi shows the same "Kontrolli i katalogut" (it also checks that every photo loads) and disables "Publiko tani" until the errors are fixed
@@ -100,7 +100,7 @@ The store's interface and product content are in **Albanian** (prices formatted 
 
 **Honest data and SEO**
 - No ratings or review counts anywhere, including structured data, until real reviews exist
-- Laptops whose RAM/SSD depend on the configuration say so; the placeholder phone number is never shown as real; the footer marks the shop as a demo
+- Laptops whose RAM/SSD depend on the configuration say so; the placeholder phone number is never shown as real; the footer names the presentation version
 - Static product pages (`p/<id>/index.html`) with their own title, description, canonical URL, Open Graph tags and `Product` + `BreadcrumbList` JSON‑LD, readable without JavaScript; `sitemap.xml` lists them. Regenerate both after changing products: `node scripts/build-pages.mjs`
 - Products added later in the CMS (no static page yet) still open: `404.html` sends `/ITCOM/p/<id>/` to the shop
 - Static category and group pages (`kategoria/<slug>/index.html`, 37 of them) with title, description (count, brands, starting price), canonical URL, `CollectionPage` + `ItemList` + `BreadcrumbList` JSON‑LD and a plain list of product links; the shop opens them as the matching catalogue. Product breadcrumbs link to these pages and `sitemap.xml` lists them
@@ -133,7 +133,7 @@ The builder is a full-screen dialog: the page behind it is inert (Tab stays insi
 
 ## CMS and CRM (/admin)
 
-The shop has its own CMS: **https://ariongj.github.io/ITCOM/admin/** (footer link "Hyrje për stafin"). Demo login is pre-filled: `admin@itcom.example` / `itcom2026`. Albanian and English admin, roles and permissions per staff member, audit log.
+The shop has its own CMS: **https://ariongj.github.io/ITCOM/admin/** (footer link "Hyrje për stafin"). The login is pre-filled: `admin@itcom.example` / `itcom2026`. Albanian and English admin, roles and permissions per staff member, audit log.
 
 | Area | Screens |
 | --- | --- |
@@ -157,11 +157,11 @@ The CMS works in the browser (`localStorage`). **Online Store → Publikimi → 
 - Without a token: **Shkarko cms-data.js** and upload it to the repository by hand. A second staff device can **load the live version** into its browser.
 - Set "Also update branch" to the source branch, so the next code deploy keeps the content. Code deploys to `gh-pages` must first merge any CMS commits from it.
 
-### Ready to launch: turning demo mode off
+### Ready to launch: opening the shop for customers
 
-**Publikimi → Gati për lansim** lists what the shop still needs. Required: a real phone number, e-mail and address, an order channel or WhatsApp number, and no demo offers left. Recommended: NUI and VAT number, payment methods, social profiles. Each item links to the screen where it is filled in.
+**Publikimi → Gati për lansim** lists what the shop still needs. Required: a real phone number, e-mail and address, an order channel or WhatsApp number, and approved offers (no "Për miratim" marks left). Recommended: NUI and VAT number, payment methods, social profiles. Each item links to the screen where it is filled in.
 
-- **Fike modalitetin demo** unlocks when the required items are ready and asks staff to confirm that prices and stock are real. After the next publish, the yellow bar, the "demo" notes and the card "koncept" block disappear for every visitor. The switch can be turned back on.
+- The list is closed by default at the end of the screen (**Shfaq listën**). **Hape për blerësit** unlocks when the required items are ready and asks staff to confirm that prices and stock are real. After the next publish, the footer note and the inactive card block disappear for every visitor. The switch can be turned back.
 - The setting is `settings.demoMode` in the CMS; when it is not set, the shop uses `demo` in `window.STORE`.
 - Social icons use the Instagram, Facebook and LinkedIn fields in Settings (a username or an https address). Links chosen in the CMS (slides, banners, menus) are translated to the shop's own addresses in `js/cms-bridge.js` (`toShop`); an unknown one opens the catalogue instead of a 404.
 
@@ -248,14 +248,14 @@ Photos on a white or transparent background look best. If an image is missing, t
 | Static product + category pages + sitemap | `node scripts/build-pages.mjs` (after product or `index.html` changes; runs the catalogue check first) |
 | Catalogue check | `node scripts/check-catalog.mjs` |
 | Smaller photo versions (480/720 px) | `python3 scripts/build-thumbs.py` |
-| Demo marking on/off | CMS → Publikimi → **Gati për lansim** (default: `demo` in `window.STORE`) |
+| Presentation version on/off | CMS → Publikimi → **Gati për lansim** (default: `demo` in `window.STORE`) |
 | Collections, discounts, campaigns, blog, menus, services | CMS, then **Publikimi → Publiko tani** |
 | Colours, fonts, radii (light and dark) | tokens at the top of `css/styles.css` |
 | Logo / favicon | `assets/favicon.svg` |
 
 ## Test before publishing
 
-`node scripts/smoke.mjs` (needs Playwright with Chromium) serves the repository itself, opens 17 views at 6 widths (360–1440 px) and checks for JavaScript errors, missing files, horizontal overflow, broken images, invisible button text and unstyled fields. It then runs search, an order, the PC builder with a shared link and the Back button, a service booking, and the CMS links with demo mode off. It takes under a minute and exits with an error if anything fails. `AXE=/path/to/axe.min.js` adds an accessibility check of every view.
+`node scripts/smoke.mjs` (needs Playwright with Chromium) serves the repository itself, opens 17 views at 6 widths (360–1440 px) and checks for JavaScript errors, missing files, horizontal overflow, broken images, invisible button text and unstyled fields. It then runs search, an order, the PC builder with a shared link and the Back button, a service booking, and the CMS links with the presentation version off. It takes under a minute and exits with an error if anything fails. `AXE=/path/to/axe.min.js` adds an accessibility check of every view.
 
 ## Single‑file build
 

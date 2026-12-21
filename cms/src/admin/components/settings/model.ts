@@ -4,6 +4,7 @@ import type { ComponentType } from 'react';
 import { Activity, Bell, Building2, CreditCard, Database, Languages, MapPin, Plug, ShieldCheck, ShoppingCart, Truck, Users } from 'lucide-react';
 import type { Lang, Settings } from '@/lib/types';
 import type { SKey } from './strings';
+import { SITE_HOST } from '@/lib/paths';
 
 /* ------------------------------------------------------------------ */
 /* Extra settings (stored on `settings.ext` until the shared type has them) */
@@ -25,7 +26,7 @@ export interface SettingsExt {
 }
 
 export const EXT_DEFAULTS: SettingsExt = {
-  domain: 'itcom.example',
+  domain: SITE_HOST,
   weightUnit: 'kg',
   lengthUnit: 'cm',
   payProvider: 'pilot',
@@ -88,7 +89,7 @@ export const SECTIONS: SectionDef[] = [
   { id: 'integrations', slug: 'integrimet', icon: Plug, label: 'sec_integrations', keys: [], to: '/admin/integracije' },
   { id: 'privacy', slug: 'privatesia', icon: ShieldCheck, label: 'sec_privacy', keys: ['privacy'] },
   { id: 'activity', slug: 'aktiviteti', icon: Activity, label: 'sec_activity', keys: [] },
-  { id: 'data', slug: 'demo', icon: Database, label: 'sec_data', keys: ['demoBanner'] },
+  { id: 'data', slug: 'te-dhenat', icon: Database, label: 'sec_data', keys: [] },
 ];
 
 export const sectionPath = (d: SectionDef) => d.to ?? (d.slug ? `/admin/konfiguracija/${d.slug}` : '/admin/konfiguracija');

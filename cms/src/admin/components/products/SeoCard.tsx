@@ -9,6 +9,7 @@ import { money } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { pd } from './dict';
 import { FormField, TextInput } from './parts';
+import { siteHost } from '@/lib/paths';
 
 function Counter({ n, max }: { n: number; max: number }) {
   return <span className={cn('text-[11px] font-semibold tabular-nums', n > max ? 'text-amber-700' : 'text-muted')}>{`${n}/${max}`}</span>;
@@ -40,7 +41,7 @@ export function SeoCard({
   const lang = useLang('admin');
   const adminEmail = useDb((s) => s.settings.adminEmail);
   const company = useDb((s) => s.settings.companyName);
-  const domain = adminEmail.split('@')[1] || 'itcom.example';
+  const domain = siteHost(adminEmail.split('@')[1]);
   const seo = draft.seo ?? {};
   // Mirrors the storefront <title>: "{name} — {company}" (see usePageTitle).
   // Albanian is the storefront's default language, so search engines index the SQ copy.
@@ -75,7 +76,7 @@ export function SeoCard({
               <span className="flex items-center gap-1.5">
                 <Link2 className="h-3.5 w-3.5" />
                 <span>
-                  <span className="max-sm:hidden">{domain}</span>/produkt/
+                  <span className="max-sm:hidden">{domain}</span>/p/
                 </span>
               </span>
             }
@@ -116,7 +117,7 @@ export function SeoCard({
               <div className="min-w-0 leading-tight">
                 <div className="truncate text-[13.5px] text-[#202124]">{company}</div>
                 <div className="truncate text-[12px] text-[#4d5156]">
-                  https://{domain} › produkt › {draft.slug || '…'}
+                  https://{domain} › p › {draft.slug || '…'}
                 </div>
               </div>
             </div>

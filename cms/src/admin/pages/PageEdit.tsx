@@ -22,6 +22,7 @@ import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
 import { date, timeAgo } from '@/lib/format';
 import { slugify, uid } from '@/lib/utils';
+import { siteHost } from '@/lib/paths';
 
 const T = defineDict({
   me: {
@@ -271,7 +272,7 @@ function PageEditor({ id }: { id: string }) {
             onChange={(seo) => patch({ seo })}
             fallbackTitle={l(draft.title) || t('newPage')}
             fallbackDescription={l(excerpt) || mdSummary(l(draft.body))}
-            domain={adminEmail.split('@')[1] || 'itcom.example'}
+            domain={siteHost(adminEmail.split('@')[1])}
             path={['faqe', draft.slug]}
             readOnly={readOnly}
             slugField={

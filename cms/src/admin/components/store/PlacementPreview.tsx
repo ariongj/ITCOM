@@ -13,6 +13,7 @@ import { Logo } from '@/components/brand/Logo';
 import { cn } from '@/lib/utils';
 import { FONT_PAIRS, storefrontVars, type FontPair } from './theme';
 import { objectPos, type PlacementX } from './placements';
+import { SITE_HOST } from '@/lib/paths';
 
 export type Device = 'desktop' | 'mobile';
 
@@ -67,7 +68,7 @@ export function PlacementPreview({
   font = 'classic',
   index = 1,
   count = 1,
-  domain = 'itcom.example',
+  domain = SITE_HOST,
   placeholders,
 }: {
   p: PlacementX;

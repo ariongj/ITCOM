@@ -6,6 +6,7 @@
 import type { CSSProperties } from 'react';
 import type { L10n, Settings } from '@/lib/types';
 import { brandVars, DEFAULT_BRAND, isHex } from '@/lib/color';
+import { SITE_HOST } from '@/lib/paths';
 
 export type LogoVariant = 'full' | 'mark';
 export type FontPair = 'classic' | 'modern' | 'elegant';
@@ -41,7 +42,7 @@ export const DEFAULT_THEME = (phone = '+383 43 777 667'): StoreTheme => ({
     },
   },
   slideshow: { layout: 'full', autoplay: true, interval: 7, controls: true },
-  domain: { name: 'itcom.example' },
+  domain: { name: SITE_HOST },
 });
 
 type WithTheme = Settings & { theme?: Partial<StoreTheme> };

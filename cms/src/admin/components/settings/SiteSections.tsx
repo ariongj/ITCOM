@@ -284,16 +284,6 @@ export function AppearanceSection({ s, set, savedBrand }: SectionProps & { saved
           </div>
         </div>
       </div>
-
-      <div className="mt-8 border-t border-line/70 pt-6">
-        <ToggleRow
-          icon={<Megaphone className="h-[18px] w-[18px]" />}
-          title={t('demoBanner')}
-          description={t('demoBanner_d')}
-          checked={s.demoBanner}
-          onChange={(v) => set('demoBanner', v)}
-        />
-      </div>
     </SectionCard>
   );
 }

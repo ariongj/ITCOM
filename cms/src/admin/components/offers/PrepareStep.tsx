@@ -13,7 +13,7 @@ import { basePrice } from '@/lib/pricing';
 import { stockLevels } from '@/lib/inventory';
 import { money } from '@/lib/format';
 import { fold } from '@/lib/search';
-import { href } from '@/lib/paths';
+import { href, SITE_HOST } from '@/lib/paths';
 import { cn, slugify } from '@/lib/utils';
 import type { Discount, DiscountState, Product } from '@/lib/types';
 import type { OfferData } from './hooks';
@@ -85,7 +85,7 @@ export function PrepareStep({ draft, set, mode, setMode, data, isNew, slugTaken 
                 className="pl-[62px]"
               />
             </div>
-            {slugTaken ? <Help tone="error">{t('f_slugTaken')}</Help> : <Help>{t('f_slugHint', { url: `itcom.example/oferta/${draft.slug || '…'}` })}</Help>}
+            {slugTaken ? <Help tone="error">{t('f_slugTaken')}</Help> : <Help>{t('f_slugHint', { url: `${SITE_HOST}/#/oferta/${draft.slug || '…'}` })}</Help>}
           </div>
           <div>
             <FieldLabel htmlFor="of-owner">{t('f_owner')}</FieldLabel>

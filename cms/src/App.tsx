@@ -80,9 +80,9 @@ function RequireAuth({ children }: { children: ReactNode }) {
 }
 
 const STORAGE_FULL = defineDict({
-  me: { full: 'Prostor za demo podatke je pun — obrišite neke otpremljene slike ili resetujte demo.' },
-  sq: { full: 'Hapësira për të dhënat e demos është plot — fshini disa imazhe të ngarkuara ose rivendosni demon.' },
-  en: { full: 'Demo data storage is full — delete some uploaded images or reset the demo.' },
+  me: { full: 'Prostor za čuvanje je pun — obrišite neke otpremljene slike ili vratite podatke.' },
+  sq: { full: 'Hapësira e ruajtjes është plot — fshini disa imazhe të ngarkuara ose rivendosni të dhënat.' },
+  en: { full: 'Storage is full — delete some uploaded images or reset the data.' },
 });
 
 /** Old v1 CMS URLs → v2 screens, keeping ?query (e.g. /admin/upiti?id=inq_120 → /admin/kontakti?id=inq_120). */

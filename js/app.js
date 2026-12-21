@@ -8,9 +8,9 @@
   const PRODUCTS = window.PRODUCTS;
   // Çmimi i vjetër shfaqet vetëm kur është më i lartë se çmimi aktual (raporti R03, f. 17); produktet me ofertë nuk kanë zbritje.
   PRODUCTS.forEach((p) => { if (p.old !== undefined && !(p.price > 0 && Number(p.old) > p.price && !p.quote)) delete p.old; });
-  // Dyqan demo: çmimet dhe stoku shënohen dukshëm si demonstrim (STORE.demo = false kur lidhet inventari real).
+  // Version prezantues: një shënim i vetëm te fundi i faqes (STORE.demo = false kur dyqani hapet për blerësit).
   const DEMO = window.STORE.demo !== false;
-  if (!DEMO) { document.getElementById("demoBar")?.remove(); document.getElementById("demoFoot")?.remove(); }
+  if (!DEMO) document.getElementById("demoFoot")?.remove();
   const byId = Object.fromEntries([...PRODUCTS, ...(window.BUILDER_PARTS || []), ...(window.SERVICES || [])].map((p) => [p.id, p]));
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -504,8 +504,8 @@
   const payLine = () => (payMethods().length ? `Mënyrat e pagesës: ${payMethods().map(([, t]) => t.toLowerCase()).join(", ")}.` : "Mënyrën e pagesës e konfirmojmë me telefon; asnjë pagesë nuk merret online.");
   const cardOn = () => !!S.payments?.card;
   const cardBlock = () => !cardOn() && !DEMO ? "" : `<div class="paycard">
-      <span class="paycard__label">Pagesë me kartë${cardOn() ? "" : " · koncept"}</span>
-      <div class="paycard__row">${CARD_LOGOS}<p>${cardOn() ? "Visa dhe Mastercard pranohen. Mënyrën e pagesës e zgjidhni në porosi." : "Visa / Mastercard · mënyrat dhe ofruesi ende nuk janë konfirmuar."}</p></div>
+      <span class="paycard__label">Pagesë me kartë</span>
+      <div class="paycard__row">${CARD_LOGOS}<p>${cardOn() ? "Visa dhe Mastercard pranohen. Mënyrën e pagesës e zgjidhni në porosi." : "Visa dhe Mastercard. Aktivizohet me lidhjen e bankës."}</p></div>
     </div>`;
   // Kësti mujor në kartë: vetëm për produkte me çmim nga 200 € e lart.
   const INST_FROM = 200;
@@ -825,7 +825,7 @@
     const w = wish.has(p.id);
     const d = p.old > p.price;
     return `<li class="dcard">
-      <div class="dcard__top"><span class="dcard__tags">${d ? `<span class="dcard__pct">−${discount(p)}%</span>` : `<span class="dcard__pct dcard__pct--pick">Përzgjedhje</span>`}${p.demoOffer ? `<span class="dcard__demo">Ofertë demo</span>` : ""}</span>
+      <div class="dcard__top"><span class="dcard__tags">${d ? `<span class="dcard__pct">−${discount(p)}%</span>` : `<span class="dcard__pct dcard__pct--pick">Përzgjedhje</span>`}</span>
         <button type="button" class="pcard__icon ${w ? "is-active" : ""}" data-wish="${p.id}" aria-pressed="${w}" aria-label="${w ? "Hiq nga" : "Ruaj te"} të ruajturat: ${esc(p.name)}">${svg(ICON.heart)}</button></div>
       <a class="dcard__media" href="${productHref(p.id)}" tabindex="-1" aria-hidden="true">${media(p, "", false, "deal")}</a>
       <div class="dcard__body">
@@ -853,9 +853,8 @@
     sec.dataset.count = list.length;
     $("#hotDeals").innerHTML = list.map(dealCard).join("");
     const note = $("#hotNote");
-    const demoCount = HOT.filter((p) => p.demoOffer).length;
-    note.hidden = !deals || (HOT.length >= 8 && !demoCount);
-    note.textContent = !deals ? "" : demoCount ? `${plural(demoCount, "ofertë është demo", "oferta janë demo")} (çmimi bazë ilustrues); ofertat reale zëvendësohen me të dhënat e miratuara nga ekipi.` : `${plural(HOT.length, "ofertë aktive", "oferta aktive")} sipas çmimit dhe stokut aktual.`;
+    note.hidden = !deals || HOT.length >= 8;
+    note.textContent = !deals ? "" : `${plural(HOT.length, "ofertë aktive", "oferta aktive")} sipas çmimit dhe stokut aktual.`;
     syncHot();
   }
   // Rrëshqitja në telefon: scroll-snap manual, butona të mëparshme/tjetra, pa rrotullim automatik.
@@ -1172,7 +1171,7 @@
     };
   }
   // Kursimi nga çmimet e ofertës është tashmë brenda çmimit: shfaqet si shënim, jo si rresht që zbritet nga totali.
-  const savingsNote = (t) => (t.savings > 0 ? `<dd class="sum__note">Përfshirë kursimin nga ofertat: ${fmt(t.savings)}${cart.some((l) => byId[l.id]?.demoOffer) ? " (zbritje demo)" : ""}</dd>` : "");
+  const savingsNote = (t) => (t.savings > 0 ? `<dd class="sum__note">Përfshirë kursimin nga ofertat: ${fmt(t.savings)}</dd>` : "");
   const discountRows = (t) => t.applied.map((a) => `<dt>${esc(a.title)}${a.code ? ` <span class="code-tag">${esc(a.code)}</span>` : ""}</dt><dd class="save">−${fmt(a.amount)}</dd>`).join("");
   const hasDiscounts = () => !!window.CMS?.discounts?.length;
 
@@ -1778,8 +1777,7 @@
           <h1>${esc(p.name)}</h1>
           <p class="pp__sub">${esc(shortSpecs(p))}</p>
           <p class="pp__sku">Kodi i artikullit: <span class="mono">${esc(p.id.toUpperCase())}</span></p>
-          <div class="pp__price">${priceHTML(p)}${d ? `<span class="pp__save">Kurseni ${fmt(p.old - p.price)}${p.demoOffer ? " · zbritje demo" : ""}</span>` : ""}</div>
-          ${DEMO && !quote ? `<p class="demo-tag"><span>Demo</span>Çmimi dhe stoku janë për demonstrim, jo ofertë shitjeje.</p>` : ""}
+          <div class="pp__price">${priceHTML(p)}${d ? `<span class="pp__save">Kurseni ${fmt(p.old - p.price)}</span>` : ""}</div>
           ${quote ? `<p class="pp__vat">Çmimi, stoku dhe afati i dorëzimit konfirmohen nga ekipi ITCOM me ofertë, zakonisht brenda ditës së punës.</p>` : `<p class="pp__vat">Çmimi përfshin TVSH ${Math.round(S.vatRate * 100)}%${S.installments ? ` · ose ${S.installments} × ${fmt(p.price / S.installments)} në muaj` : ""}</p>`}
           <div class="pp__stock">${stockLabel(p)}<span>${quote ? "Produkt me porosi nga furnitori" : p.stock ? `Porosit sot, arrin <b>${deliveryDate(2)}</b> · marrje falas në dyqan` : "Aktualisht pa stok · ju njoftojmë kur vjen ose ju tregojmë afatin"}</span></div>
           ${variantsHTML(p)}
@@ -2293,7 +2291,7 @@
             <fieldset class="options">
               <legend>Pagesa</legend>
               ${payMethods().length ? payMethods().map(([k, t, sub], i) => `<label class="option"><input type="radio" name="pay" value="${k}" ${i ? "" : "checked"} /><span>${t}<small>${sub[0].toUpperCase() + sub.slice(1)}</small></span>${k === "card" ? CARD_LOGOS : ""}</label>`).join("") : `<input type="hidden" name="pay" value="confirm" /><p class="options__note">Mënyrën e pagesës e konfirmojmë me telefon kur ju kontaktojmë për porosinë. Shfaqim vetëm metodat e konfirmuara.</p>`}
-              ${cardOn() || !DEMO ? "" : `<div class="paycard paycard--muted">${CARD_LOGOS}<p>Pagesa me kartë (Visa / Mastercard) shtohet këtu pasi të konfirmohet ofruesi. Asnjë e dhënë karte nuk kërkohet në këtë faqe.</p></div>`}
+              ${cardOn() || !DEMO ? "" : `<div class="paycard paycard--muted">${CARD_LOGOS}<p>Visa dhe Mastercard aktivizohen me lidhjen e bankës. Të dhënat e kartës nuk kërkohen në këtë faqe.</p></div>`}
               ${S.installments && payMethods().length ? `<label class="option"><input type="radio" name="pay" value="inst" /><span>Me këste mujore<small>Deri në ${S.installments} muaj · kushtet i konfirmon ekipi para dërgesës</small></span></label>` : ""}
             </fieldset>
           </section>
@@ -2382,9 +2380,9 @@
   }
 
 
-  // P01: pa kanal porosish (CMS → Publikimi) dhe pa WhatsApp, kërkesa ruhet vetëm në këtë shfletues — e themi qartë.
+  // Pa kanal porosish (CMS → Publikimi) dhe pa WhatsApp, kërkesa ruhet vetëm në këtë shfletues: një rresht i qetë e thotë.
   const demoNote = () => (window.CMS?.hasChannel?.() || S.whatsapp || window.CMS?.source === "local" ? "" :
-    `<p class="demo-note">Dyqan demonstrativ: kjo kërkesë ruhet vetëm në këtë shfletues derisa ITCOM të lidhë kanalin e porosive. Për një blerje të vërtetë, na kontaktoni.</p>`);
+    `<p class="muted sum__note" data-local>Version prezantues: kërkesa ruhet në këtë shfletues.</p>`);
 
   /* ================================================================ nga CMS-i: menutë, njoftimet, koleksionet, fushatat, blogu, servisi */
   const MONTHS = ["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor"];
@@ -2398,7 +2396,7 @@
     if (!h) return `<span class="${cls}">${esc(it.label)}</span>`;
     return `<a class="${cls}" href="${esc(h)}">${esc(it.label)}</a>`;
   };
-  // Raundi 07: ikonat sociale të një familjeje me emër të lexueshëm; pa adresë → "së shpejti", jo lidhje bosh.
+  // Raundi 07: ikonat sociale të një familjeje me emër të lexueshëm; pa adresë → vetëm ikona, jo lidhje bosh.
   function renderSocial() {
     const el = $("#footerSocial");
     if (!el) return;
@@ -2408,7 +2406,7 @@
     el.hidden = !items.length;
     el.innerHTML = items.map(([k, n]) => soc[k]
       ? `<li><a href="${esc(soc[k])}" target="_blank" rel="noopener">${lucide(k)}<span>${n}</span></a></li>`
-      : `<li><span class="is-soon" title="Profili ${n} së shpejti">${lucide(k)}<span>${n}</span></span></li>`).join("");
+      : `<li><span class="is-plain">${lucide(k)}<span>${n}</span></span></li>`).join("");
   }
   renderSocial();
 
@@ -2656,7 +2654,7 @@
       if (!id) { toast("Kërkesa nuk u dërgua. Provoni përsëri ose na telefononi."); return; }
       form.outerHTML = `<div class="card-box booking booking--done" tabindex="-1" id="bookDone">
         <div class="done__icon">${svg(ICON.check)}</div>
-        <h2>${demoNote() ? "Kërkesa provë u ruajt" : "Kërkesa u dërgua"}</h2>
+        <h2>${demoNote() ? "Kërkesa u regjistrua" : "Kërkesa u dërgua"}</h2>
         <p><b>${esc(sv.name)}</b><br>${fmtDay(start.toISOString())}, ora ${v("time")}</p>
         ${demoNote() || `<p class="muted">Ju telefonojmë në ${esc(v("phone"))} për ta konfirmuar terminin.</p>`}
         <a class="btn btn--primary" href="#/">Kthehu te dyqani</a>
@@ -2671,7 +2669,7 @@
     try { o = JSON.parse(sessionStorage.getItem("itcom:last-order") || "null"); } catch { /* ignore */ }
     // Pa kanal porosish kërkesa nuk i arrin askujt: e themi qartë, në vend të një konfirmimi të rremë.
     const note = demoNote();
-    const title = note ? "Porosia provë u ruajt" : "Porosia u pranua";
+    const title = note ? "Porosia u regjistrua" : "Porosia u pranua";
     showView("done", `${title} · ITCOM`);
     $("#viewDone").innerHTML = `
       ${steps(3)}
@@ -2704,7 +2702,7 @@
   function bump(sel) { const el = $(sel); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
 
   /* ================================================================ llogaria */
-  // Llogaritë ruhen në këtë shfletues (dyqan demo, pa server). Fjalëkalimi ruhet vetëm si hash SHA‑256.
+  // Llogaritë ruhen në këtë shfletues (pa server). Fjalëkalimi ruhet vetëm si hash SHA‑256.
   const Account = (() => {
     let users = saved.get("users", {});
     let session = saved.get("session", null);

@@ -3,6 +3,7 @@
 // `Market` (lib/types) holds the core fields; the per-market overrides below are stored on the same objects
 // (MarketX is a structural extension, so it still saves through updateSettings({ markets })).
 import type { L10n, Lang, Market } from '@/lib/types';
+import { SITE_HOST } from '@/lib/paths';
 
 export type Rounding = 'none' | '0.99' | '1' | '10' | '100';
 export const ROUNDINGS: Rounding[] = ['none', '0.99', '1', '10', '100'];
@@ -32,9 +33,9 @@ export const COUNTRIES: Record<string, L10n> = {
 };
 
 const DEFAULTS: Record<string, Partial<MarketX>> = {
-  'mk-xk': { domain: 'itcom.example', defaultLang: 'sq', fxRate: 1, rounding: 'none', shipping: { mode: 'zones' }, catalog: 'all' },
-  'mk-al': { domain: 'itcom.example/al', defaultLang: 'sq', fxRate: 98.5, rounding: '10', shipping: { mode: 'flat', fee: 600, days: '2–4' }, catalog: 'stock' },
-  'mk-eu': { domain: 'itcom.example/lab', defaultLang: 'en', fxRate: 1, rounding: 'none', shipping: { mode: 'flat', fee: 15, days: '3–6' }, catalog: 'stock' },
+  'mk-xk': { domain: SITE_HOST, defaultLang: 'sq', fxRate: 1, rounding: 'none', shipping: { mode: 'zones' }, catalog: 'all' },
+  'mk-al': { domain: '', defaultLang: 'sq', fxRate: 98.5, rounding: '10', shipping: { mode: 'flat', fee: 600, days: '2–4' }, catalog: 'stock' },
+  'mk-eu': { domain: '', defaultLang: 'en', fxRate: 1, rounding: 'none', shipping: { mode: 'flat', fee: 15, days: '3–6' }, catalog: 'stock' },
 };
 const GENERIC: Partial<MarketX> = { domain: '', fxRate: 1, rounding: 'none', shipping: { mode: 'flat', fee: 0, days: '' }, catalog: 'stock' };
 

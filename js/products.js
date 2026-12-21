@@ -21,12 +21,12 @@ window.STORE = {
   expressFee: 5,
   // Këstet shfaqen vetëm kur ka marrëveshje të konfirmuar me bankë/ofrues (Raundi 04, f. 21): 0 = pa këste.
   installments: 0,
-  // Profilet sociale: shto adresat kur krijohen. Pa adresë, në demo ikonat shfaqen si "së shpejti" (pa lidhje bosh).
+  // Profilet sociale: shto adresat kur krijohen. Pa adresë, në versionin prezantues shfaqet vetëm ikona (pa lidhje bosh).
   social: { instagram: "", facebook: "", linkedin: "" },
   // Mënyrat e pagesës që punojnë realisht (CMS → Cilësimet → Pagesat). Pa konfirmim: asnjë, pagesa konfirmohet me telefon.
   payments: { cod: false, card: false, bank: false },
   phone: "+383 44 000 000",
-  // Dyqan demo: shirit sipër dhe shënim te produkti që çmimet/stoku janë demonstrim. Vendos false kur lidhet inventari real.
+  // Version prezantues: një shënim te fundi i faqes që çmimet, ofertat dhe stoku janë ilustrues. Fiket te CMS → Publikimi → Gati për lansim.
   demo: true,
   // Numri i WhatsApp-it për porosi (vetëm shifra, me prefiksin e shtetit, p.sh. "38344123456").
   // Kur plotësohet, në porosi shfaqet butoni "Porosit me WhatsApp" dhe porositë vijnë direkt te ju.
@@ -158,8 +158,8 @@ const W = {
   graphite: ["#1d2026", "#5a606b"],
 };
 
-/* demoOffer: ofertë demonstruese (Raundi 05, f. 9): çmimi bazë është demo, që Hot Deals të tregojë 8 karta.
- * Dallohet në dyqan me "Ofertë demo"; zëvendësohet me ofertat e miratuara nga ekipi para shitjes reale. */
+/* demoOffer: ofertë ilustruese (Raundi 05, f. 9): çmimi bazë pret miratimin, që Hot Deals të tregojë 8 karta.
+ * Në CMS shënohet "Për miratim" dhe zëvendësohet me ofertat e miratuara nga ekipi para shitjes reale. */
 window.PRODUCTS = [
   /* ------------------------------------------------------------ Laptopë */
   { id: "lp-x1c12", img: "assets/products/photo/lp-x1c12.webp", name: "Lenovo ThinkPad X1 Carbon Gen 12", brand: "Lenovo", cat: "Laptopë", price: 2149, old: 2399, stock: 9, rating: 4.8, reviews: 214,

@@ -1746,7 +1746,6 @@ button.navbar__link { border: 0; background: none; font: inherit; font-size: 14p
 .mega__links a, .mega__links button { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); }
 @media (max-width: 760px) { .mega__links { display: flex; } }
 .post-card__img { background: #fff; border-bottom: 1px solid var(--line); }
-.demo-note { padding: 10px 12px; border-radius: var(--radius-sm); background: #fff6e5; color: #7a4a00; font-size: 12.5px; line-height: 1.45; }
 
 /* ==========================================================================
    Raundi 02: shiriti i errët, heroi pa sidebar, slajde sipas qëllimit, kategoritë, koleksionet, detajet
@@ -2087,13 +2086,6 @@ button.navbar__link { border: 0; background: none; font: inherit; font-size: 14p
 @media (max-width: 400px) {
   .pcard__price .price { font-size: 19px; }
 }
-
-/* Demo: çmimet dhe stoku shënohen si demonstrim (R03, f. 17) */
-.demo-bar { margin: 0; padding: 6px var(--gutter-r, 16px); background: #fff4d6; color: #5b4100; font-size: 13px; line-height: 1.4; text-align: center; border-bottom: 1px solid #f0dca2; }
-.demo-bar b, .demo-tag span { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; background: #5b4100; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; }
-.demo-tag { margin: 8px 0 0; color: #5b4100; font-size: 13px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .demo-bar { background: #3a2f12; color: #f3e2b0; border-color: #54451c; } }
-:root[data-theme="dark"] .demo-bar { background: #3a2f12; color: #f3e2b0; border-color: #54451c; }
 
 /* Hapësirë e rezervuar derisa skripti të mbushë seksionet (pa zhvendosje të faqes, R03 f. 18).
    :empty vlen vetëm para shfaqjes, kështu që një rresht më i shkurtër nuk lë boshllëk. */
@@ -2517,9 +2509,7 @@ button.navbar__link { border: 0; background: none; font: inherit; font-size: 14p
 .cards__mc { width: 34px; height: 22px; }
 .cards__visa { width: 48px; height: 16px; }
 .option .cards { margin-left: auto; }
-/* Hot Deals: ofertat demo dallohen */
 .dcard__tags { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.dcard__demo { padding: 3px 8px; border-radius: 999px; background: #fff4d6; color: #5b4100; font-size: 11.5px; font-weight: 700; }
 @media (max-width: 760px) {
   .pp__gallery { padding: 10px; }
   .pp__main .media { aspect-ratio: auto; }
@@ -2697,10 +2687,9 @@ p.footer__demo { margin-block: 0; margin-inline: auto; }
 #catStrip.is-dragging a { pointer-events: none; }
 /* Raundi 07: rrjetet sociale në footer */
 .footer__social { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
-.footer__social a, .footer__social .is-soon { display: inline-grid; justify-items: center; gap: 4px; min-width: 64px; font-size: 12px; color: inherit; text-decoration: none; }
-.footer__social a > .icon, .footer__social .is-soon > .icon { box-sizing: content-box; width: 20px; height: 20px; padding: 11px; border-radius: 12px; background: rgb(255 255 255 / .08); }
+.footer__social a, .footer__social .is-plain { display: inline-grid; justify-items: center; gap: 4px; min-width: 64px; font-size: 12px; color: inherit; text-decoration: none; }
+.footer__social a > .icon, .footer__social .is-plain > .icon { box-sizing: content-box; width: 20px; height: 20px; padding: 11px; border-radius: 12px; background: rgb(255 255 255 / .08); }
 .footer__social a:hover > .icon { background: rgb(255 255 255 / .16); }
-.footer__social .is-soon { opacity: .6; cursor: default; }
 @media (max-width: 380px) {
   .builder__look .swatch { width: 32px; }
   .builder__lookt { width: 30px; }

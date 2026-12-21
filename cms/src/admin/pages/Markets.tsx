@@ -51,7 +51,7 @@ const T = defineDict({
     countries: 'Države i regioni',
     addCountry: 'Dodaj državu…',
     domain: 'Domen',
-    domainHint: 'Primarni domen ili putanja za ovo tržište, npr. itcom.example/al ili itcom.example/lab.',
+    domainHint: 'Primarni domen ili putanja za ovo tržište, npr. prodavnica.com/al.',
     currency: 'Valuta i cijene',
     currencyDesc: 'Cijene se čuvaju u EUR; tržište ih prikazuje u svojoj valuti po sačuvanom kursu.',
     currencyField: 'Valuta',
@@ -90,7 +90,7 @@ const T = defineDict({
     catalogField: 'Katalog na tržištu',
     cat_all: 'Cijeli katalog',
     cat_stock: 'Samo proizvodi na stanju (bez sočiva po receptu)',
-    discountsNote: 'Aktivni popusti važe za tržišta koja su im dodijeljena kroz publiku. U demo verziji svi popusti važe za Kosovo.',
+    discountsNote: 'Aktivni popusti važe za tržišta koja su im dodijeljena kroz publiku. Trenutno svi popusti važe za Kosovo.',
     saved: 'Tržište je sačuvano',
     added: 'Dodato je novo tržište (nacrt)',
     newMarket: 'Novo tržište',
@@ -136,7 +136,7 @@ const T = defineDict({
     countries: 'Shtete dhe rajone',
     addCountry: 'Shto shtet…',
     domain: 'Domeni',
-    domainHint: 'Domeni primar ose shtegu për këtë treg, p.sh. itcom.example/al ose itcom.example/lab.',
+    domainHint: 'Domeni primar ose shtegu për këtë treg, p.sh. dyqani.com/al.',
     currency: 'Valuta dhe çmimet',
     currencyDesc: 'Çmimet ruhen në EUR; tregu i shfaq në valutën e vet sipas kursit të ruajtur.',
     currencyField: 'Valuta',
@@ -175,7 +175,7 @@ const T = defineDict({
     catalogField: 'Katalogu në treg',
     cat_all: 'I gjithë katalogu',
     cat_stock: 'Vetëm produktet në stok ',
-    discountsNote: 'Zbritjet aktive vlejnë për tregjet që u caktohen përmes audiencës. Në demo të gjitha zbritjet vlejnë për Kosovën.',
+    discountsNote: 'Zbritjet aktive vlejnë për tregjet që u caktohen përmes audiencës. Aktualisht të gjitha zbritjet vlejnë për Kosovën.',
     saved: 'Tregu u ruajt',
     added: 'U shtua një treg i ri (draft)',
     newMarket: 'Treg i ri',
@@ -221,7 +221,7 @@ const T = defineDict({
     countries: 'Countries and regions',
     addCountry: 'Add country…',
     domain: 'Domain',
-    domainHint: 'Primary domain or path for this market, e.g. itcom.example/al or itcom.example/lab.',
+    domainHint: 'Primary domain or path for this market, e.g. shop.com/al.',
     currency: 'Currency and prices',
     currencyDesc: 'Prices are stored in EUR; the market shows them in its own currency at the stored rate.',
     currencyField: 'Currency',
@@ -260,7 +260,7 @@ const T = defineDict({
     catalogField: 'Catalogue in market',
     cat_all: 'Whole catalogue',
     cat_stock: 'In-stock products only ',
-    discountsNote: 'Active discounts apply to the markets assigned through their audience. In the demo every discount applies to Kosovo.',
+    discountsNote: 'Active discounts apply to the markets assigned through their audience. Every discount currently applies to Kosovo.',
     saved: 'Market saved',
     added: 'A new market was added (draft)',
     newMarket: 'New market',
@@ -481,7 +481,7 @@ export default function Markets() {
                     />
                   </span>
                 </div>
-                <Input label={t('domain')} value={current.domain ?? ''} onChange={(e) => patch({ domain: e.target.value.trim() })} hint={t('domainHint')} placeholder="itcom.example" />
+                <Input label={t('domain')} value={current.domain ?? ''} onChange={(e) => patch({ domain: e.target.value.trim() })} hint={t('domainHint')} placeholder="dyqani.com" />
                 <div className="sm:col-span-2">
                   <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t('countries')}</span>
                   <div className="flex flex-wrap items-center gap-2">

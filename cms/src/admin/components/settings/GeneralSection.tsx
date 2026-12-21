@@ -13,6 +13,7 @@ import { S } from './strings';
 import { CharCount, ExampleChip, NumberField, TextAreaField, TextField, isExample } from './fields';
 import { EXAMPLE_FIELDS, ORDER_PREFIX_RE, TIMEZONES, tzNow, tzOffset, type SecProps } from './model';
 import { Block, LinkRow, Note, Panel, Segmented, StateText } from './ui';
+import { SITE_HOST } from '@/lib/paths';
 
 const G = defineDict({
   me: {
@@ -47,6 +48,7 @@ const G = defineDict({
     domainSeo_d: 'Primarni domen, preusmjeravanja i osnovni SEO za pretraživače.',
     domain: 'Primarni domen',
     domainOk: 'Povezan · SSL aktivan',
+    domainNow: 'Trenutna adresa prodavnice. Kada ITCOM dobije svoj domen, upišite ga ovdje.',
     redirect: 'www.{domain} i stari linkovi preusmjeravaju se na https://{domain} (301).',
     brand: 'Brend i traka',
     brand_d: 'Izgled prodavnice uređuje se u kanalu Online Store.',
@@ -89,6 +91,7 @@ const G = defineDict({
     domainSeo_d: 'Domeni primar, ridrejtimet dhe SEO bazë për motorët e kërkimit.',
     domain: 'Domeni primar',
     domainOk: 'I lidhur · SSL aktiv',
+    domainNow: 'Adresa aktuale e dyqanit. Kur ITCOM të ketë domenin e vet, shkruajeni këtu.',
     redirect: 'www.{domain} dhe linket e vjetra ridrejtohen te https://{domain} (301).',
     brand: 'Marka dhe shiriti',
     brand_d: 'Pamja e dyqanit menaxhohet te kanali Online Store.',
@@ -131,6 +134,7 @@ const G = defineDict({
     domainSeo_d: 'Primary domain, redirects and basic SEO for search engines.',
     domain: 'Primary domain',
     domainOk: 'Connected · SSL active',
+    domainNow: 'The shop’s current address. When ITCOM has its own domain, enter it here.',
     redirect: 'www.{domain} and old links redirect to https://{domain} (301).',
     brand: 'Brand & bar',
     brand_d: 'The store’s look is managed in the Online Store channel.',
@@ -340,7 +344,7 @@ export function GeneralSection({ s, set, setExt, errors }: SecProps) {
               <StateText tone="ok">{t('domainOk')}</StateText>
             </div>
           </div>
-          <p className="mt-2 text-[12.5px] text-muted">{t('redirect', { domain: s.ext.domain || 'itcom.example' })}</p>
+          <p className="mt-2 text-[12.5px] text-muted">{s.ext.domain && s.ext.domain !== SITE_HOST ? t('redirect', { domain: s.ext.domain }) : t('domainNow')}</p>
         </Block>
 
         <Block title="SEO">
@@ -359,7 +363,7 @@ export function GeneralSection({ s, set, setExt, errors }: SecProps) {
                 </span>
                 <span className="min-w-0 leading-tight">
                   <span className="block truncate text-[14px] text-[#202124]">{s.companyName || 'ITCOM'}</span>
-                  <span className="block truncate text-[12px] text-[#4d5156]">https://{s.ext.domain || 'itcom.example'}</span>
+                  <span className="block truncate text-[12px] text-[#4d5156]">https://{s.ext.domain || SITE_HOST}</span>
                 </span>
               </div>
               <div className="mt-2 text-[19px] leading-[1.3] text-[#1a0dab] sm:text-[20px]">{clip(seo.title || s.companyName, 62)}</div>

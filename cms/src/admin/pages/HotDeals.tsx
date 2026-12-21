@@ -21,7 +21,7 @@ const sq = {
   others: 'Nuk shfaqen', othersDesc: 'Produkte me zbritje ose me cilësime Hot Deals që nuk plotësojnë kushtet tani.',
   othersNone: 'Asnjë produkt tjetër me zbritje.',
   pos: '#', product: 'Produkti', price: 'Çmimi', pct: 'Zbritja', stock: 'Stoku', pin: 'Fiksuar', until: 'Vlen deri', flags: 'Shënime', reason: 'Arsyeja',
-  exclude: 'Përjashto', demo: 'Demo', hidden: 'jashtë 12 të parave', open: 'Hap dyqanin',
+  exclude: 'Përjashto', demo: 'Për miratim', hidden: 'jashtë 12 të parave', open: 'Hap dyqanin',
   rNoPrice: 'pa çmim të ITCOM', rNoOld: 'pa çmim të mëparshëm më të lartë', rNoStock: 'pa stok', rExcluded: 'e përjashtuar', rExpired: 'afati ka kaluar', rInactive: 'joaktiv ose jo online',
 };
 const en: typeof sq = {
@@ -33,7 +33,7 @@ const en: typeof sq = {
   others: 'Not shown', othersDesc: 'Products with a discount or Hot Deals settings that do not meet the rules right now.',
   othersNone: 'No other discounted products.',
   pos: '#', product: 'Product', price: 'Price', pct: 'Discount', stock: 'Stock', pin: 'Pinned', until: 'Valid until', flags: 'Notes', reason: 'Reason',
-  exclude: 'Exclude', demo: 'Demo', hidden: 'beyond the first 12', open: 'Open the shop',
+  exclude: 'Exclude', demo: 'To approve', hidden: 'beyond the first 12', open: 'Open the shop',
   rNoPrice: 'no ITCOM price', rNoOld: 'no higher previous price', rNoStock: 'out of stock', rExcluded: 'excluded', rExpired: 'expired', rInactive: 'inactive or not online',
 };
 const dict = defineDict({ me: en, sq, en });
@@ -140,7 +140,7 @@ export default function HotDeals() {
                       <Td className="w-12 font-semibold tabular-nums">{i < MAX ? i + 1 : <span title={t('hidden')}>—</span>}{d.p.itcom?.deal?.pin ? <Pin className="ml-1 inline h-3.5 w-3.5 text-brand" aria-label={t('pin')} /> : null}</Td>
                       {productCell(d)}
                       <Td className="whitespace-nowrap tabular-nums"><b>{eur(d.price)}</b> <s className="text-muted">{eur(d.old)}</s></Td>
-                      <Td className="whitespace-nowrap tabular-nums">−{Math.round(d.pct)}% <span className="text-muted">({eur(d.save)})</span>{d.p.itcom?.deal?.demo ? <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11.5px] font-semibold text-amber-900">Demo</span> : null}</Td>
+                      <Td className="whitespace-nowrap tabular-nums">−{Math.round(d.pct)}% <span className="text-muted">({eur(d.save)})</span>{d.p.itcom?.deal?.demo ? <span className="ml-2 whitespace-nowrap rounded-full bg-sand px-2 py-0.5 text-[11.5px] font-semibold text-ink-soft">{t('demo')}</span> : null}</Td>
                       <Td className="tabular-nums">{d.stock}</Td>
                       {controls(d)}
                     </Tr>

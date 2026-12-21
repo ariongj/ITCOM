@@ -1,6 +1,6 @@
 /* Kontrolli i shpejtë i dyqanit para publikimit: node scripts/smoke.mjs
  * Hap pamjet kryesore në 6 gjerësi dhe kalon rrugët që nuk duhet të prishen: kërkimi, shporta, konfigurimi PC,
- * lidhja e ndarë, porosia, terminet, lidhjet e CMS-it dhe modaliteti demo. Kërkon Playwright me Chromium.
+ * lidhja e ndarë, porosia, terminet, lidhjet e CMS-it dhe versioni prezantues. Kërkon Playwright me Chromium.
  * Me AXE=/rruga/axe.min.js kontrollon edhe qasshmërinë e çdo pamjeje. */
 import http from 'node:http';
 import { createRequire } from 'node:module';
@@ -139,7 +139,7 @@ const flows = {
     ok('termini ruhet', (await p.locator('#bookDone').count()) === 1);
     ok('terminet · gabime', !p.errs.length, p.errs);
   },
-  // Lidhjet që stafi zgjedh në CMS duhet të hapin faqe që ekzistojnë; rrjetet sociale dhe modaliteti demo vijnë nga CMS-i.
+  // Lidhjet që stafi zgjedh në CMS duhet të hapin faqe që ekzistojnë; rrjetet sociale dhe versioni prezantues vijnë nga CMS-i.
   async cms() {
     const src = readFileSync(join(ROOT, 'js/cms-data.js'), 'utf8');
     const patch = `(() => { const set = (hrefs, extra) => { let v; Object.defineProperty(window, 'CMS_DATA', { configurable: true, get: () => v, set: (d) => { const st = d.state; const base = st.placements[0]; st.placements = hrefs.map((h, i) => ({ ...base, id: 't' + i, order: i, slideType: 'launch', cta: { ...base.cta, href: h } })); Object.assign(st.settings, extra); v = d; } }); }; set(${JSON.stringify(['/produktet/laptope', '/koleksioni/gaming', '/faqe/warranty', '/produktet?akcija=1', '/keshilla', '/#rezervo', '/kontakt', '/produkt/lp-x1c12', '/klinika', 'javascript:alert(1)', 'https://example.com/x'])}, { demoMode: false, instagram: '@itcom.ks', linkedin: 'https://www.linkedin.com/company/itcom' }); })();`;
@@ -147,12 +147,12 @@ const flows = {
     const p = await open('', { init: patch.replaceAll('CMS_DATA', g) });
     const hrefs = await p.evaluate(() => window.CMS.slides.map((s) => s.href));
     ok('lidhjet e CMS-it', JSON.stringify(hrefs) === JSON.stringify(['#/kategoria/laptope', '#/koleksioni/gaming', '#info-warranty', '#/ofertat', '#/blog', '#/servisi', '#info-contact', 'p/lp-x1c12/', '#/produktet', '', 'https://example.com/x']), hrefs);
-    ok('demo e fikur heq shiritin', (await p.locator('#demoBar, #demoFoot').count()) === 0);
+    ok('dyqani i hapur nuk ka shënim te fundi', (await p.locator('#demoFoot').count()) === 0);
     ok('rrjetet sociale nga CMS-i', (await p.evaluate(() => [...document.querySelectorAll('#footerSocial a')].map((a) => a.href).join(' '))) === 'https://www.instagram.com/itcom.ks https://www.linkedin.com/company/itcom');
     await p.goto(B + 'p/cp-9800x3d/', { waitUntil: 'networkidle' });
-    ok('demo e fikur heq shënimin dhe kartën koncept', (await p.locator('.demo-tag, .paycard').count()) === 0);
+    ok('dyqani i hapur nuk tregon kartën pa u aktivizuar', (await p.locator('.paycard').count()) === 0);
     const d = await open('p/cp-9800x3d/');
-    ok('demo aktive: shiriti dhe shënimi', (await d.locator('#demoBar').count()) === 1 && (await d.locator('.demo-tag').count()) === 1);
+    ok('versioni prezantues: një shënim te fundi, asnjë fjalë demo', (await d.locator('#demoFoot').count()) === 1 && !(await d.evaluate(() => /\bdemo|koncept|provë u ruajt/i.test(document.body.innerText))));
   },
 };
 

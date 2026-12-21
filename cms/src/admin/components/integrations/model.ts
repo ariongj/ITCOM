@@ -87,7 +87,7 @@ export const WEBHOOK_EVENTS: Record<IntegrationKind, string[]> = {
   erp: ['stock.updated', 'invoice.posted'],
 };
 
-export const webhookUrl = (kind: IntegrationKind) => `https://itcom.example/api/webhooks/${kind}`;
+export const webhookUrl = (kind: IntegrationKind) => `/api/webhooks/${kind}`;
 
 const T = (me: string, sq: string, en: string): L10n => ({ me, sq, en });
 

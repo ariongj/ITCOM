@@ -5,7 +5,7 @@ import { LANGS, useDict } from '@/i18n';
 import { useUi } from '@/store/ui';
 import { useDb } from '@/store/db';
 import { cn } from '@/lib/utils';
-import { href } from '@/lib/paths';
+import { href, siteHost } from '@/lib/paths';
 import { B } from './i18n';
 
 export type Device = 'desktop' | 'tablet' | 'mobile';
@@ -55,7 +55,7 @@ export function Preview({
   const t = useDict(B, 'admin');
   const siteLang = useUi((s) => s.lang);
   const setSiteLang = useUi((s) => s.setLang);
-  const domain = useDb((s) => s.settings.adminEmail.split('@')[1] || 'itcom.example');
+  const domain = useDb((s) => siteHost(s.settings.adminEmail.split('@')[1]));
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });

@@ -75,7 +75,7 @@ export const common = defineDict({
     badge_sale: 'Akcija',
     badge_bestseller: 'Najprodavanije',
     badge_premium: 'Premium',
-    demoNotice: 'Demo verzija — narudžbe i plaćanja su simulirani.',
+    demoNotice: 'Prezentaciona verzija',
   },
   sq: {
     save: 'Ruaj',
@@ -150,7 +150,7 @@ export const common = defineDict({
     badge_sale: 'Ofertë',
     badge_bestseller: 'Më e shitura',
     badge_premium: 'Premium',
-    demoNotice: 'Version demo — porositë dhe pagesat janë të simuluara.',
+    demoNotice: 'Version prezantues',
   },
   en: {
     save: 'Save',
@@ -225,6 +225,6 @@ export const common = defineDict({
     badge_sale: 'Sale',
     badge_bestseller: 'Bestseller',
     badge_premium: 'Premium',
-    demoNotice: 'Demo version — orders and payments are simulated.',
+    demoNotice: 'Presentation version',
   },
 });

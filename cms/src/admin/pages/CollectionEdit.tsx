@@ -24,7 +24,7 @@ import { useDb } from '@/store/db';
 import { useCan, useCategories } from '@/store/hooks';
 import { collectionProducts, inCollection } from '@/lib/collections';
 import { date, money } from '@/lib/format';
-import { href } from '@/lib/paths';
+import { href, siteHost } from '@/lib/paths';
 import type { Collection, CollectionSort, Product } from '@/lib/types';
 import { cn, slugify, uid } from '@/lib/utils';
 
@@ -120,7 +120,7 @@ function Editor({ source }: { source?: Collection }) {
   const usage = useMemo(() => (source ? collectionUsage(source, { discounts, offers, menus }) : { discounts: [], offers: [], menus: [] }), [source, discounts, offers, menus]);
   // smart → manual: offer to keep today's active matches as the hand-picked list
   const smartMatches = useMemo(() => (form.rules.length ? collectionProducts({ ...form, kind: 'smart' }, products, { publicOnly: true }).map((p) => p.id) : []), [form, products]);
-  const domain = adminEmail.split('@')[1] || 'itcom.example';
+  const domain = siteHost(adminEmail.split('@')[1]);
 
   type Errors = Partial<Record<'title' | 'slug' | 'rules', string>>;
   const validate = (f: Collection): Errors => {
@@ -454,7 +454,7 @@ function Editor({ source }: { source?: Collection }) {
                         <span className="flex items-center gap-1.5">
                           <Link2 className="h-3.5 w-3.5" />
                           <span>
-                            <span className="max-sm:hidden">{domain}</span>/koleksioni/
+                            <span className="max-sm:hidden">{domain}</span>/#/koleksioni/
                           </span>
                         </span>
                       }

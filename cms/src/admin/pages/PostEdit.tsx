@@ -22,6 +22,7 @@ import { useCan } from '@/store/hooks';
 import type { L10n } from '@/lib/types';
 import { date, timeAgo } from '@/lib/format';
 import { cn, slugify, thumb, uid } from '@/lib/utils';
+import { siteHost } from '@/lib/paths';
 
 const T = defineDict({
   me: {
@@ -307,7 +308,7 @@ function PostEditor({ id }: { id: string }) {
             onChange={(seo) => patch({ seo })}
             fallbackTitle={l(draft.title) || t('newPost')}
             fallbackDescription={l(draft.excerpt)}
-            domain={adminEmail.split('@')[1] || 'itcom.example'}
+            domain={siteHost(adminEmail.split('@')[1])}
             path={['keshilla', draft.slug]}
             readOnly={readOnly}
             slugField={

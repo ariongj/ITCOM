@@ -1,6 +1,6 @@
 import { useMemo, useRef, type ChangeEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { Download, HardDrive, Megaphone, RotateCcw, Upload } from 'lucide-react';
+import { Download, HardDrive, RotateCcw, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { confirmDialog } from '@/admin/components/kit';
 import { useDict, useLang } from '@/i18n';
@@ -11,7 +11,6 @@ import type { Db, Settings } from '@/lib/types';
 import { cn, download } from '@/lib/utils';
 import { T } from './i18n';
 import { S } from './strings';
-import { ToggleRow } from './fields';
 import type { SecProps } from './model';
 import { Block, Gate, Panel } from './ui';
 
@@ -74,7 +73,7 @@ function ActionRow({ icon, title, text, action, danger }: { icon: ReactNode; tit
   );
 }
 
-export function DemoDataSection({ s, set, readOnly, onReplaced }: SecProps & { onReplaced: (settings: Settings) => void }) {
+export function DemoDataSection({ onReplaced }: SecProps & { onReplaced: (settings: Settings) => void }) {
   const t = useDict(T, 'admin');
   const ts = useDict(S, 'admin');
   const lang = useLang('admin');
@@ -105,7 +104,7 @@ export function DemoDataSection({ s, set, readOnly, onReplaced }: SecProps & { o
   ];
 
   const onExport = () => {
-    download(`itcom-cms-demo-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(snapshot(), null, 2));
+    download(`itcom-cms-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(snapshot(), null, 2));
     toast.success(t('exportDone'));
   };
 
@@ -211,10 +210,6 @@ export function DemoDataSection({ s, set, readOnly, onReplaced }: SecProps & { o
             }
           />
         </div>
-      </Block>
-
-      <Block>
-        <ToggleRow icon={<Megaphone className="h-[18px] w-[18px]" />} title={t('demoBanner')} description={t('demoBanner_d')} checked={s.demoBanner} disabled={readOnly} onChange={(v) => set('demoBanner', v)} />
       </Block>
     </Panel>
   );

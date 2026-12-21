@@ -55,3 +55,9 @@ function itcomShopPath(path: string): string | null {
   if (p === '/' || p === '/kerko') return '';
   return null;
 }
+
+/** Where the shop is served today, e.g. "ariongj.github.io/ITCOM" (a local copy shows the public address). */
+const here = typeof location === 'undefined' || /^(localhost$|[\d.]+$|\[)/.test(location.hostname) ? 'ariongj.github.io' : location.host;
+export const SITE_HOST = `${here}${BASENAME === '/' ? '' : BASENAME}`;
+/** The address shown in previews: the shop's own domain once there is one, the current address until then. */
+export const siteHost = (domain?: string) => (domain && !/\.example$/i.test(domain) ? domain : SITE_HOST);

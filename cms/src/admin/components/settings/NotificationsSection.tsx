@@ -419,7 +419,7 @@ export function NotificationsSection({ s, set, errors, readOnly }: SecProps) {
   const [open, setOpen] = useState(false);
 
   const list = s.notifications;
-  const sender = `info@${s.ext.domain || 'itcom.example'}`;
+  const sender = s.email || s.adminEmail;
   const on = (ev: NotificationEvent) => list.find((n) => n.event === ev)?.enabled ?? false;
   const patch = (id: string, p: Partial<NotificationTemplate>) => set('notifications', list.map((n) => (n.id === id ? { ...n, ...p } : n)));
 
