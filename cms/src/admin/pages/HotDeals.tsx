@@ -84,14 +84,14 @@ export default function HotDeals() {
     const deal = d.p.itcom?.deal ?? {};
     return (
       <>
-        <Td className="w-24">
+        <Td className="w-20">
           <Input aria-label={`${t('pin')}: ${d.p.name.sq}`} type="number" min={1} max={MAX} inputMode="numeric" placeholder="—" disabled={!canEdit} value={deal.pin ?? ''}
             onChange={(e) => setDeal(d.p, { pin: e.target.value ? Math.max(1, Math.round(Number(e.target.value))) : null })} />
         </Td>
         <Td className="w-36 min-w-[9rem]">
           <Input aria-label={`${t('until')}: ${d.p.name.sq}`} type="date" disabled={!canEdit} value={deal.until ?? ''} onChange={(e) => setDeal(d.p, { until: e.target.value || null })} />
         </Td>
-        <Td className="w-44">
+        <Td className="w-36">
           <div className="grid gap-1">
             <Checkbox checked={!!deal.exclude} disabled={!canEdit} onChange={(v) => setDeal(d.p, { exclude: v })} label={t('exclude')} />
             <Checkbox checked={!!deal.demo} disabled={!canEdit} onChange={(v) => setDeal(d.p, { demo: v })} label={t('demo')} />
@@ -139,8 +139,8 @@ export default function HotDeals() {
                     <Tr key={d.p.id} className={i >= MAX ? 'opacity-50' : ''}>
                       <Td className="w-12 font-semibold tabular-nums">{i < MAX ? i + 1 : <span title={t('hidden')}>—</span>}{d.p.itcom?.deal?.pin ? <Pin className="ml-1 inline h-3.5 w-3.5 text-brand" aria-label={t('pin')} /> : null}</Td>
                       {productCell(d)}
-                      <Td className="whitespace-nowrap tabular-nums"><b>{eur(d.price)}</b> <s className="text-muted">{eur(d.old)}</s></Td>
-                      <Td className="whitespace-nowrap tabular-nums">−{Math.round(d.pct)}% <span className="text-muted">({eur(d.save)})</span>{d.p.itcom?.deal?.demo ? <span className="ml-2 whitespace-nowrap rounded-full bg-sand px-2 py-0.5 text-[11.5px] font-semibold text-ink-soft">{t('demo')}</span> : null}</Td>
+                      <Td className="whitespace-nowrap tabular-nums"><b className="block">{eur(d.price)}</b><s className="text-[12.5px] text-muted">{eur(d.old)}</s></Td>
+                      <Td className="whitespace-nowrap tabular-nums"><span className="block">−{Math.round(d.pct)}%</span><span className="text-[12.5px] text-muted">{eur(d.save)}</span></Td>
                       <Td className="tabular-nums">{d.stock}</Td>
                       {controls(d)}
                     </Tr>
