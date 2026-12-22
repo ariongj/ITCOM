@@ -195,12 +195,12 @@
     const tags = document.createElement("div"), card = document.createElement("div");
     tags.className = "xtags"; card.className = "xcard"; tags.hidden = true; card.hidden = !o.always;
     o.canvas.append(tags); o.stage.append(card);
-    let on = false, cur = null;
+    let on = false, cur = null, boxes = null;
     const arrow = (d) => svg(d < 0 ? '<path d="m15 18-6-6 6-6"/>' : '<path d="m9 18 6-6-6-6"/>');
     const list = () => SLOTS.filter((s) => o.parts()[s.key] && byId[o.parts()[s.key]]);
     function renderTags() {
-      tags.innerHTML = list().map((s, i) => `<button type="button" class="xtag" data-x="${s.key}" aria-pressed="${s.key === cur}"><i>${i + 1}</i><span>${s.label}</span></button>`).join("");
-      tags.classList.toggle("has-sel", !!cur);
+      tags.innerHTML = list().map((s, i) => `<button type="button" class="xtag" data-x="${s.key}" aria-pressed="${s.key === cur}"${cur && s.key !== cur ? " hidden" : ""}><i>${i + 1}</i><span>${s.label}</span></button>`).join("");
+      boxes = null;
       place();
     }
     function renderCard() {
@@ -220,15 +220,17 @@
     function place() {
       const v = o.viewer();
       if (!on || !v) return;
-      const at = v.places(), w = tags.clientWidth;
-      tags.querySelectorAll(".xtag").forEach((b) => {
-        const a = at[b.dataset.x];
-        b.hidden = !a || (!!cur && b.dataset.x !== cur); // pjesa e zgjedhur mbetet vetëm
-        if (!a) return;
-        const half = b.offsetWidth / 2 + 6;
-        b.style.transform = `translate(${Math.max(half, Math.min(w - half, a.x)).toFixed(1)}px, ${a.y.toFixed(1)}px) translate(-50%, -50%)`;
-      });
+      const at = v.places();
+      // gjerësitë maten një herë, jo në çdo kuadër
+      if (!boxes) { const w = tags.clientWidth; boxes = { w, list: [...tags.children].map((b) => ({ b, slot: b.dataset.x, half: b.offsetWidth / 2 + 6, last: "" })) }; }
+      for (const t of boxes.list) {
+        const a = at[t.slot];
+        if (!a || (cur && t.slot !== cur)) continue;
+        const to = `translate(${Math.max(t.half, Math.min(boxes.w - t.half, a.x)).toFixed(1)}px, ${a.y.toFixed(1)}px) translate(-50%, -50%)`;
+        if (to !== t.last) t.b.style.transform = t.last = to;
+      }
     }
+    if ("ResizeObserver" in window) new ResizeObserver(() => { boxes = null; }).observe(tags);
     function select(slot, focusCard) {
       if (!on && !o.always) return;
       cur = slot; if (on) renderTags(); renderCard();
@@ -323,10 +325,10 @@
     $("#bLoading").innerHTML = posterFigure("Duke ngarkuar modelin 3D…", "is-loading") || "Duke ngarkuar modelin 3D…";
     $("#bLoading").hidden = false;
     loading = import(BASE + "pc3d.js" + VER).then((mod) => {
-      viewer = mod.createViewer($("#bCanvas"));
+      viewer = mod.createViewer($("#bCanvas"), { onFirstFrame: () => { $("#bLoading").hidden = true; } });
       viewer.setBuild(scene());
       viewer.setAutoRotate($("#bSpin").getAttribute("aria-pressed") === "true");
-      $("#bLoading").hidden = true;
+      return viewer.warm();
     }).catch((err) => {
       console.error(err);
       failed = true;
@@ -461,7 +463,8 @@
     const presets = PRESETS.filter((p) => Object.values(p.parts).every((id) => byId[id] && SPECS[id]));
     if (!presets.length) return;
     let cur = presets.find((p) => p.key === "g1440") || presets[0];
-    let pv = null, started = false, visible = false;
+    let pv = null, started = false, visible = false, ready = false;
+    const sync = () => { if (!ready) return; if (visible && root.hidden) pv.resume(); else pv.pause(); }; // vizatohet vetëm kur shihet
     const poster = $("#bpPoster");
     const posterFor = (p) => { if (!poster) return; const f = `assets/builds/${p.key}`; poster.srcset = `${f}-720.webp 720w, ${f}-1200.webp 1200w`; poster.src = `${f}-1200.webp`; };
     const fmtEur = (n) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
@@ -474,17 +477,18 @@
       $("#bpTotal").textContent = fmtEur(total);
       $("#bpNote").textContent = cur.note || "";
       stage.setAttribute("aria-label", `Pamje 3D e PC-së: ${cur.name}`);
-      if (pv) { pv.setBuild(sceneOf(cur)); if (!visible) pv.renderOnce(); } else posterFor(cur);
+      if (pv) pv.setBuild(sceneOf(cur));
+      if (!ready) posterFor(cur); else if (!visible) pv.renderOnce();
       inside.refresh();
     }
     const webgl = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } })();
     // "Shiko brenda": PC-ja hapet pjesë-pjesë, me emrat dhe shpjegimin e secilës. Herën e parë që shihet, hapet vetë.
-    const inside = explainer({ stage, canvas: $("#bpCanvas"), always: true, viewer: () => pv, parts: () => cur.parts, onToggle: (on) => { touched = true; pv?.setAutoRotate(!on); } });
+    const inside = explainer({ stage, canvas: $("#bpCanvas"), always: true, viewer: () => (ready ? pv : null), parts: () => cur.parts, onToggle: (on) => { touched = true; pv?.setAutoRotate(!on); } });
     stage.addEventListener("keydown", inside.key);
     let touched = false, auto = 0;
     const autoOpen = () => {
       clearTimeout(auto);
-      if (touched || !pv || !visible || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (touched || !ready || !visible || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       auto = setTimeout(() => { const b = $("#bpCanvas").getBoundingClientRect(); if (!touched && visible && root.hidden && Math.min(b.bottom, innerHeight) - Math.max(b.top, 0) > b.height * 0.7) inside.set(true, 2200); }, 1600);
     };
     stage.addEventListener("pointerdown", () => { touched = true; }, { once: true });
@@ -494,11 +498,18 @@
       if (started || !webgl) return;
       started = true;
       if (visible) stage.classList.add("is-loading");
-      import(BASE + "pc3d.js" + VER).then((mod) => {
+      const calm = () => new Promise((ok) => (window.requestIdleCallback ? requestIdleCallback(ok, { timeout: 300 }) : setTimeout(ok, 30))); // hapat ndahen, që rrëshqitja e faqes të mos ngecë
+      import(BASE + "pc3d.js" + VER).then(async (mod) => {
+        await calm();
         pv = mod.createViewer($("#bpCanvas"), { preview: true, onFirstFrame: () => { stage.classList.remove("is-loading"); stage.classList.add("is-live"); inside.refresh(); autoOpen(); } });
+        pv.pause();
+        await calm();
         pv.setBuild(sceneOf(cur));
         pv.setAutoRotate(true);
-        if (!visible || !root.hidden) { pv.pause(); pv.renderOnce(); }
+        await pv.warm();
+        await calm();
+        ready = true;
+        if (visible && root.hidden) sync(); else pv.renderOnce();
       }).catch(() => { stage.classList.remove("is-loading"); });
     }
     // Ngarkohet kur faqja është e qetë pas hapjes (ose më herët, nëse seksioni afrohet), jo vetëm kur arrihet aty.
@@ -510,7 +521,7 @@
       new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) start(); }), { rootMargin: "600px 0px" }).observe(stage);
       new IntersectionObserver((es) => es.forEach((e) => {
         visible = e.isIntersecting;
-        if (pv) { if (visible && root.hidden) pv.resume(); else pv.pause(); }
+        sync();
         autoOpen();
       })).observe(stage);
     } else { visible = true; start(); }
@@ -522,7 +533,7 @@
     });
     $("#bpOpen").addEventListener("click", () => { pv?.pause(); open({ parts: { ...cur.parts }, color: cur.color || 0, rgb: cur.rgb }); });
     // Kur mbyllet konfiguruesi, pamja në ballinë vazhdon nëse është në ekran.
-    new MutationObserver(() => { if (pv) { if (root.hidden && visible) pv.resume(); else pv.pause(); } }).observe(root, { attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["hidden"] });
     paint();
   })();
   A.closeBuilder = close;
@@ -590,8 +601,9 @@
   }
 
   function thumbnail() {
-    if (explain?.on) { explain.set(false, 0); viewer.renderOnce(); }
+    if (explain?.on) explain.set(false, 0);
     try {
+      viewer?.renderOnce(); // fotoja merret nga kuadri i sapovizatuar
       const src = $("#bCanvas canvas");
       if (!src) return null;
       const c = document.createElement("canvas");

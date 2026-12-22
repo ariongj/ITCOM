@@ -277,7 +277,7 @@
   const COLLECTIONS = window.CMS?.collections || [];
   const colBySlug = (slug) => COLLECTIONS.find((c) => c.slug === slug);
   // Raundi 04, f. 13: 6 produkte në telefon, pastaj +6; desktop 12 + 12.
-  const perPage = () => (innerWidth <= 760 ? 6 : 12);
+  const perPage = () => (matchMedia("(max-width: 760px)").matches ? 6 : 12);
   const state = Object.assign(blankFilters(), { sort: "featured", per: perPage(), page: 1 });
   const closedFacets = new Set(saved.get("closedFacets", []));
   const expandedFacets = new Set();
@@ -584,7 +584,7 @@
   ];
   // Nën 480 px pamja listë është e rekomanduara (f. 13); zgjedhja e personit ruhet dhe ka përparësi.
   let viewPref = ["list", "grid"].includes(saved.get("viewMode", "")) ? saved.get("viewMode", "") : "";
-  const viewModeNow = () => viewPref || (innerWidth < 480 ? "list" : "grid");
+  const viewModeNow = () => viewPref || (matchMedia("(max-width: 479.98px)").matches ? "list" : "grid");
   function renderQuick() {
     $("#quick").innerHTML = QUICK.map(([k, label, test]) => {
       const n = PRODUCTS.filter((p) => matches(p, k) && test(p)).length;
@@ -774,7 +774,8 @@
   }
   // Ndërrimi manual (vija, shigjeta, swipe) rinis kohën e slajdit të ri.
   function autoSlide() { elapsed = 0; paintProgress(); }
-  const slideRunning = () => SLIDES.length > 1 && view === "home" && !slidePaused && !hoverHold && !focusHold && !document.hidden && !reducedMotion();
+  let slideSeen = true; // jashtë ekranit banerët presin
+  const slideRunning = () => SLIDES.length > 1 && view === "home" && slideSeen && !slidePaused && !hoverHold && !focusHold && !document.hidden && !reducedMotion();
   function paintProgress() {
     const p = Math.min(1, elapsed / SLIDE_MS);
     $$("#dots .dot__bar i").forEach((bar, j) => { bar.style.transform = `scaleX(${j === slide ? (reducedMotion() ? 1 : p) : 0})`; });
@@ -786,8 +787,8 @@
       elapsed += dt;
       if (elapsed >= SLIDE_MS) goSlide(slide + 1);
       else paintProgress();
-    }
-    requestAnimationFrame(slideTick);
+      requestAnimationFrame(slideTick);
+    } else { lastTs = 0; setTimeout(() => requestAnimationFrame(slideTick), 200); } // në pushim nuk zgjohet në çdo kuadër
   }
   // Kontroll pauze për tastierë dhe lexues ekrani (WCAG 2.2.2): nuk shfaqet në kompozim, duket vetëm kur merr fokus.
   function syncPause() {
@@ -858,13 +859,14 @@
     syncHot();
   }
   // Rrëshqitja në telefon: scroll-snap manual, butona të mëparshme/tjetra, pa rrotullim automatik.
-  function syncHot() {
-    const t = $("#hotDeals");
-    const max = t.scrollWidth - t.clientWidth;
-    $("#hotPrev").disabled = t.scrollLeft <= 2;
-    $("#hotNext").disabled = t.scrollLeft >= max - 2;
+  // Një thirrje për kuadër, sado ngjarje të vijnë (rrëshqitje, ndryshim madhësie).
+  const perFrame = (fn) => { let id = 0; return () => { id ||= requestAnimationFrame(() => { id = 0; fn(); }); }; };
+  const syncHot = perFrame(() => {
+    const t = $("#hotDeals"), left = t.scrollLeft, max = t.scrollWidth - t.clientWidth;
+    $("#hotPrev").disabled = left <= 2;
+    $("#hotNext").disabled = left >= max - 2;
     $("#hotSec").classList.toggle("hot--static", max <= 2);
-  }
+  });
 
   /* Brezi i markave (Raundi 04, f. 15–17): logo me ngjyra nga e djathta në të majtë, cikël i vazhdueshëm me track të dyfishuar,
      pauzë në hover/fokus dhe me buton; kopja është aria-hidden; reduced-motion = listë statike; jashtë ekranit nuk lëviz. */
@@ -935,15 +937,15 @@
     $("#stripNext").innerHTML = lucide("chevron-right");
     syncStrip();
   }
-  function syncStrip() {
-    const el = $("#catStrip");
-    const max = el.scrollWidth - el.clientWidth;
-    const at = max > 0 ? el.scrollLeft / max : 1;
-    $("#stripBar").style.width = `${Math.max(12, Math.min(100, (el.clientWidth / el.scrollWidth) * 100 + at * (100 - (el.clientWidth / el.scrollWidth) * 100)))}%`;
-    $("#stripPrev").disabled = el.scrollLeft <= 2;
-    $("#stripNext").disabled = el.scrollLeft >= max - 2;
+  const syncStrip = perFrame(() => {
+    // së pari lexohen madhësitë, pastaj shkruhet: faqosja llogaritet vetëm një herë
+    const el = $("#catStrip"), view = el.clientWidth, full = el.scrollWidth, left = el.scrollLeft;
+    const max = full - view, share = (view / full) * 100, at = max > 0 ? left / max : 1;
+    $("#stripBar").style.width = `${Math.max(12, Math.min(100, share + at * (100 - share)))}%`;
+    $("#stripPrev").disabled = left <= 2;
+    $("#stripNext").disabled = left >= max - 2;
     $(".strip-nav").classList.toggle("is-static", max <= 2);
-  }
+  });
 
   function renderHome() {
     const brandCount = {};
@@ -1326,7 +1328,7 @@
     const [hPath, hQuery = ""] = h.split("?");
     const query = [...new URLSearchParams(hQuery)];
     const parts = hPath.replace(/^\//, "").split("/");
-    const scrollTop = () => { window.scrollTo({ top: 0 }); };
+    const scrollTop = () => { window.scrollTo({ top: 0, behavior: "instant" }); }; // faqja e re hapet nga maja, pa rrëshqitje
     if (parts[0] === "p" && productId(parts[1])) {
       const id = productId(parts[1]);
       if (location.pathname !== productHref(id)) history.replaceState(null, "", productHref(id));
@@ -3072,10 +3074,11 @@
   slider.addEventListener("mouseleave", () => { hoverHold = false; slider.classList.remove("is-paused"); });
   slider.addEventListener("focusin", () => { focusHold = true; });
   slider.addEventListener("focusout", (e) => { if (!slider.contains(e.relatedTarget)) focusHold = false; });
+  if ("IntersectionObserver" in window) new IntersectionObserver((es) => { slideSeen = es[es.length - 1].isIntersecting; }).observe(slider);
   requestAnimationFrame(slideTick);
   // Shiriti i kategorive
   const strip = $("#catStrip");
-  strip.addEventListener("scroll", () => requestAnimationFrame(syncStrip), { passive: true });
+  strip.addEventListener("scroll", syncStrip, { passive: true });
   window.addEventListener("resize", () => syncStrip());
   $("#stripPrev").addEventListener("click", () => strip.scrollBy({ left: -strip.clientWidth * 0.85, behavior: reducedMotion() ? "auto" : "smooth" }));
   $("#stripNext").addEventListener("click", () => strip.scrollBy({ left: strip.clientWidth * 0.85, behavior: reducedMotion() ? "auto" : "smooth" }));
@@ -3118,7 +3121,7 @@
   const smallScreen = matchMedia("(max-width: 760px)");
   footerAccordion();
   smallScreen.addEventListener?.("change", () => { syncFooter(); renderQuick(); });
-  window.addEventListener("resize", () => { if (!viewPref) renderQuick(); });
+  matchMedia("(max-width: 479.98px)").addEventListener?.("change", () => { if (!viewPref) renderQuick(); }); // jo në çdo "resize": shiriti i adresës në telefon e shkakton gjatë rrëshqitjes
   $(".footer").addEventListener("click", (e) => {
     const b = e.target.closest(".footer__toggle");
     if (!b || !smallScreen.matches) return;

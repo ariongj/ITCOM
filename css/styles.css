@@ -1004,7 +1004,7 @@ h1, h2, h3, h4 { letter-spacing: -0.025em; }
 .utility__phone .icon { color: var(--ink-2); }
 
 .header { box-shadow: none; border-bottom: 1px solid rgb(255 255 255 / .06); }
-.header__main { background: rgb(11 12 15 / .96); backdrop-filter: saturate(180%) blur(20px); }
+.header__main { background: #0b0c0f; }
 @media (min-width: 761px) { .header__inner { height: 72px; } }
 .logo__mark { background: #fff; }
 .logo__mark svg { stroke: #0b0c0f; }
@@ -1020,7 +1020,7 @@ h1, h2, h3, h4 { letter-spacing: -0.025em; }
 .suggest mark { background: none; color: var(--brand-2); font-weight: 800; }
 .suggest__all { border-radius: 999px; }
 
-.navbar { background: rgb(255 255 255 / .92); backdrop-filter: saturate(180%) blur(20px); }
+.navbar { background: #fff; }
 .navbar__inner { height: 52px; }
 .navbar__all { height: 36px; border-radius: 999px; background: var(--ink); padding: 0 16px; margin-right: 8px; font-size: 14px; }
 .navbar__all:hover, .navbar__all[aria-expanded="true"] { background: #000; }
@@ -1155,10 +1155,10 @@ h1, h2, h3, h4 { letter-spacing: -0.025em; }
 .bpreset:hover { background: #fff; color: #0b0c0f; }
 .builder__stage { background: #08090b; }
 .builder__loading { color: #8e8e93; }
-.builder__hint { background: rgb(255 255 255 / .06); color: #a1a1a6; backdrop-filter: blur(10px); }
+.builder__hint { background: rgb(255 255 255 / .06); color: #a1a1a6; }
 .builder__tools .icon-btn { background: rgb(255 255 255 / .08); color: #f5f5f7; border-color: #2c2d33; }
 .builder__tools .icon-btn[aria-pressed="true"] { background: var(--cta); border-color: var(--cta); }
-.builder__look { background: rgb(17 18 22 / .82); border-color: #26272d; color: #d1d1d6; backdrop-filter: blur(16px); box-shadow: 0 20px 40px rgb(0 0 0 / .4); }
+.builder__look { background: rgb(17 18 22 / .94); border-color: #26272d; color: #d1d1d6; box-shadow: 0 20px 40px rgb(0 0 0 / .4); }
 .builder__lookt { color: #8e8e93; }
 .builder__lookv { color: #d1d1d6; }
 .swatch { border-color: #111216; box-shadow: 0 0 0 1px #3a3b42; }
@@ -1561,7 +1561,7 @@ main:focus { outline: 0; }
   .pp__price .price { font-size: 28px; }
   .pp__buy .btn { min-width: 0; }
   .pp__details > div, .pp__help { padding: 16px; }
-  .pp__bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px var(--gutter-r) calc(10px + env(safe-area-inset-bottom, 0px)) var(--gutter-l); background: rgb(255 255 255 / .96); backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
+  .pp__bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px var(--gutter-r) calc(10px + env(safe-area-inset-bottom, 0px)) var(--gutter-l); background: #fff; border-top: 1px solid var(--line); }
   .pp__bar b { font-size: 19px; font-variant-numeric: tabular-nums; }
   .pp__bar .btn { flex: 1; max-width: 240px; }
   #viewProduct { padding-bottom: 96px; }
@@ -2335,7 +2335,7 @@ button.navbar__link { border: 0; background: none; font: inherit; font-size: 14p
   /* Navigimi i poshtëm: vetëm ballina dhe katalogu; fshihet kur ka shirit krahasimi (pa dy shirita poshtë) */
   body[data-view="home"] .bnav, body[data-view="catalog"] .bnav { display: grid; }
   body.has-tray .bnav, body.builder-open .bnav { display: none; }
-  .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 34; grid-template-columns: repeat(4, 1fr); padding: 4px max(8px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); background: rgb(255 255 255 / .97); backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
+  .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 34; grid-template-columns: repeat(4, 1fr); padding: 4px max(8px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); background: #fff; border-top: 1px solid var(--line); }
   .bnav__item { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 52px; border: 0; background: none; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--muted); text-decoration: none; cursor: pointer; }
   .bnav__item .icon { width: 22px; height: 22px; }
   .bnav__item[aria-current="page"] { color: var(--brand-2); }
@@ -2767,7 +2767,7 @@ p.footer__demo { margin-block: 0; margin-inline: auto; }
 
 /* ============ Konfiguruesi: kontrollet e pamjes me etiketa, pamja e plotë ============ */
 .builder__tools { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.vbtn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px solid #2c2f37; border-radius: 999px; background: rgb(14 17 24 / .74); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #f5f5f7; font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.vbtn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px solid #2c2f37; border-radius: 999px; background: rgb(18 22 31 / .88); color: #f5f5f7; font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .vbtn:hover { background: rgb(255 255 255 / .14); }
 .vbtn:focus-visible { outline: 3px solid #4b93ff; outline-offset: 2px; }
 .vbtn[aria-pressed="true"] { background: var(--cta); border-color: var(--cta); color: #fff; }

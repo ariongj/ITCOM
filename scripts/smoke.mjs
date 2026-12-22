@@ -131,6 +131,20 @@ const flows = {
     ok('"Shiko shportën" hap shportën', await k.evaluate(() => document.querySelector('#cart').classList.contains('open') && document.querySelector('#builder').hidden && !document.querySelector('main').inert), await seen());
     ok('konfiguruesi · gabime', !p.errs.length && !q.errs.length && !k.errs.length, [...p.errs, ...q.errs, ...k.errs]);
   },
+  async rrjedhshmeria() {
+    // Faqja e re hapet nga maja pa rrëshqitje, dhe shiriti i adresës në telefon (resize) nuk rindërton listën.
+    const p = await open('#/kategoria/laptope', { width: 390, height: 844 });
+    const at = await p.evaluate(async () => { const a = [...document.querySelectorAll('#grid a[href*="/p/"]')].filter((x) => x.offsetParent).pop(); a.scrollIntoView({ block: 'center', behavior: 'instant' }); const from = scrollY; a.click(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return { from, now: scrollY, path: location.pathname }; });
+    ok('produkti hapet nga maja pa rrëshqitje', at.from > 300 && at.now === 0 && /\/p\//.test(at.path), at);
+    await p.goBack(); await p.waitForTimeout(400);
+    ok('kthimi ruan vendin në listë', Math.abs((await p.evaluate(() => scrollY)) - at.from) < 5, at);
+    const n = await p.evaluate(async () => { let n = 0; const o = new MutationObserver((l) => { n += l.length; }); ['#quick', '#grid'].forEach((s) => o.observe(document.querySelector(s), { childList: true })); for (let i = 0; i < 5; i++) dispatchEvent(new Event('resize')); await new Promise((r) => setTimeout(r, 80)); return n; });
+    ok('resize nuk rindërton listën', n === 0, n);
+    const blur = await p.evaluate(() => [...document.querySelectorAll('.header, .header *, .navbar, .bnav, .pp__bar')].filter((e) => !['none', ''].includes(getComputedStyle(e).backdropFilter)).map((e) => e.className));
+    ok('shiritat fiksë pa turbullim', !blur.length, blur);
+    ok('rrjedhshmëria · gabime', !p.errs.length, p.errs);
+    await p.context().close();
+  },
   async shpjegimi() {
     // "Çfarë ka brenda një PC?": pa 3D shpjegimi punon si tekst, pjesë pas pjese.
     const p = await open('');

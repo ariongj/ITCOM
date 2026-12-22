@@ -18,8 +18,11 @@ import { OutputPass } from "./vendor/addons/postprocessing/OutputPass.js";
 import { GTAOPass } from "./vendor/addons/postprocessing/GTAOPass.js";
 
 /* ------------------------------------------------------------------ helpers */
-const RB = (w, h, d, r = 0.3, s = 3) => new RoundedBoxGeometry(w, h, d, s, Math.max(0.001, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001)));
-const CYL = (rt, rb, h, seg = 48, open = false) => new THREE.CylinderGeometry(rt, rb, h, seg, 1, open);
+// E njëjta formë ndërtohet një herë dhe ripërdoret (kornizat e ventilatorëve, kapakët, vidat…).
+const shapes = new Map();
+const shape = (key, make) => { let g = shapes.get(key); if (!g) { shapes.set(key, (g = make())); g.userData.shared = true; } return g; };
+const RB = (w, h, d, r = 0.3, s = 3) => shape(`b${w},${h},${d},${r},${s}`, () => new RoundedBoxGeometry(w, h, d, s, Math.max(0.001, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001))));
+const CYL = (rt, rb, h, seg = 48, open = false) => shape(`c${rt},${rb},${h},${seg},${open}`, () => new THREE.CylinderGeometry(rt, rb, h, seg, 1, open));
 const col = (c) => new THREE.Color(c);
 const isLight = (c) => { const hsl = {}; col(c).getHSL(hsl); return hsl.l > 0.55; };
 const shade = (c, amt) => { const k = col(c); const hsl = {}; k.getHSL(hsl); k.setHSL(hsl.h, hsl.s, Math.min(1, Math.max(0, hsl.l + amt))); return k; };
@@ -90,6 +93,65 @@ function cable(parent, pts, strands, spread, color, r = 0.17) {
   }
 }
 
+
+/* ------------------------------------------------------------------ bashkimi i rrjetave
+   Një pjesë përbëhet nga dhjetëra forma të vogla. Ato që nuk lëvizin veç e veç dhe kanë materialin e njëjtë
+   bashkohen në një rrjetë të vetme: pamja është e njëjta, por kartela grafike merr shumë më pak thirrje për kuadër. */
+const matKey = (m) => [m.color.getHex(), m.roughness, m.metalness, m.emissive.getHex(), m.emissiveIntensity, m.map?.uuid, m.emissiveMap?.uuid, m.side, m.userData.env].join("|");
+const canMerge = (o) => o.isMesh && !o.children.length && !o.userData.slot && o.material.type === "MeshStandardMaterial" && !o.material.transparent && !o.material.alphaMap;
+function mergeInto(list, inverse) {
+  const jobs = [], m4 = new THREE.Matrix4(), inst = new THREE.Matrix4();
+  let verts = 0, tris = 0;
+  for (const o of list) {
+    const base = new THREE.Matrix4().multiplyMatrices(inverse, o.matrixWorld);
+    for (let i = 0, n = o.isInstancedMesh ? o.count : 1; i < n; i++) {
+      if (o.isInstancedMesh) { o.getMatrixAt(i, inst); m4.multiplyMatrices(base, inst); } else m4.copy(base);
+      jobs.push([o.geometry, m4.clone()]);
+      verts += o.geometry.attributes.position.count;
+      tris += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count;
+    }
+  }
+  const pos = new Float32Array(verts * 3), nor = new Float32Array(verts * 3), uv = new Float32Array(verts * 2), idx = new Uint32Array(tris);
+  const v = new THREE.Vector3(), n3 = new THREE.Matrix3();
+  let at = 0, k = 0;
+  for (const [g, m] of jobs) {
+    const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, count = P.count;
+    n3.getNormalMatrix(m);
+    for (let i = 0; i < count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(m).toArray(pos, (at + i) * 3);
+      v.fromBufferAttribute(N, i).applyNormalMatrix(n3).toArray(nor, (at + i) * 3);
+      if (U) { uv[(at + i) * 2] = U.getX(i); uv[(at + i) * 2 + 1] = U.getY(i); }
+    }
+    if (g.index) for (let i = 0; i < g.index.count; i++) idx[k++] = at + g.index.getX(i);
+    else for (let i = 0; i < count; i++) idx[k++] = at + i;
+    at += count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  out.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  out.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  out.setIndex(new THREE.BufferAttribute(idx, 1));
+  return out;
+}
+// `unit` lëviz si një trup i vetëm; rotorët e ventilatorëve janë trupa më vete.
+function compact(unit) {
+  unit.updateWorldMatrix(true, true);
+  const inverse = unit.matrixWorld.clone().invert(), groups = new Map(), rotors = [];
+  (function walk(o) {
+    for (const c of o.children) {
+      if (c.userData.spin) { rotors.push(c); continue; }
+      if (canMerge(c)) { const key = matKey(c.material); (groups.get(key) || groups.set(key, []).get(key)).push(c); }
+      walk(c);
+    }
+  })(unit);
+  for (const list of groups.values()) {
+    if (list.length < 2 && !list[0].isInstancedMesh) continue;
+    const merged = new THREE.Mesh(mergeInto(list, inverse), list[0].material);
+    list.forEach((o) => o.removeFromParent());
+    unit.add(merged);
+  }
+  rotors.forEach(compact);
+}
 
 /* ------------------------------------------------------------------ fan */
 // One swept blade from the hub (r0) to the tip (r1): a thin curved surface, wider and flatter towards the tip.
@@ -626,6 +688,7 @@ export function assemble(b) {
     glowLight.position.set(0, 24, 3);
     root.add(glowLight);
   }
+  root.children.forEach((c) => { if (!c.isMesh) compact(c); });
   root.userData.parts = parts;
   root.userData.anchors = anchors;
   root.userData.wires = wires;
@@ -697,13 +760,16 @@ export function createViewer(container, opts = {}) {
   // (i njëjti kuadër si fotot statike assets/builds/*.webp, që shfaqen para modelit).
   const FIT_ASPECT = 1.2;
   const small = preview || (container.clientWidth || innerWidth) < 760;
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2));
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" }); // skajet i zbut composer-i (MSAA 4×)
+  renderer.debug.checkShaderErrors = false; // leximi i raporteve të gabimeve e ngrin faqen gjatë ngarkimit
+  const maxRatio = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+  renderer.setPixelRatio(maxRatio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false; // hijet rillogariten vetëm kur ndryshon ose lëviz diçka (needsUpdate)
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -735,6 +801,10 @@ export function createViewer(container, opts = {}) {
     textureHeight: Math.round((container.clientHeight || 600) * 0.6),
     color: 0x5a6274, // a soft mirror: the reflection hints at the floor instead of doubling the PC
   });
+  // Pasqyrimi vizatohet më së shumti një herë për kuadër, dhe më rrallë kur kamera rri (vetëm ventilatorët lëvizin).
+  let mirrorDue = true;
+  const reflect = mirror.onBeforeRender;
+  mirror.onBeforeRender = (...a) => { if (mirrorDue) { mirrorDue = false; reflect(...a); } };
   mirror.rotation.x = -Math.PI / 2; mirror.position.y = -1.15;
   scene.add(mirror);
   const veilTex = canvasTex(512, 512, (c, w, h) => {
@@ -760,7 +830,7 @@ export function createViewer(container, opts = {}) {
   controls.maxDistance = preview ? 400 : 170;
   controls.minPolarAngle = 0.25;
   controls.maxPolarAngle = Math.PI / 2 - 0.04;
-  controls.autoRotateSpeed = 0.8;
+  controls.autoRotateSpeed = preview ? 0.5 : 0.8;
   if (preview) { controls.enableZoom = false; renderer.domElement.style.touchAction = "pan-y"; }
   const HOME = new THREE.Vector3(58, 46, 108), TARGET = new THREE.Vector3(0, 21, 0);
   let fit = 1;
@@ -776,7 +846,9 @@ export function createViewer(container, opts = {}) {
     if (dth > Math.PI) dth -= Math.PI * 2; else if (dth < -Math.PI) dth += Math.PI * 2;
     tween = { s0, s1, dth, t0: controls.target.clone(), t1: target.clone(), start: performance.now(), ms };
   }
-  controls.addEventListener("start", () => { tween = null; });
+  let dragging = false, lastInput = -1e9;
+  controls.addEventListener("start", () => { tween = null; dragging = true; });
+  controls.addEventListener("end", () => { dragging = false; lastInput = performance.now(); });
   // Kamera për çdo hap: drejtimi nga pjesa (x = para, y = lart, z = xhami) dhe largësia.
   const FOCUS = { cpu: [0.42, 0.3, 1, 60], mb: [0.3, 0.2, 1, 88], ram: [0.75, 0.3, 1, 58], gpu: [0.34, 0.1, 1, 70], cooler: [0.36, 0.3, 1, 78], ssd: [0.25, 0.26, 1, 54], psu: [0.3, 0.16, 1, 84] };
   /* Hapja pjesë-pjesë: `open` shkon nga 0 (e montuar) te 1 (e hapur); çdo pjesë niset pak pas tjetrës. */
@@ -787,8 +859,9 @@ export function createViewer(container, opts = {}) {
   function applyOpen() {
     const u = pc?.userData;
     if (!u?.open) return;
+    renderer.shadowMap.needsUpdate = true;
     u.wires.visible = open < 0.03;
-    if (ao) ao.enabled = open < 0.03; // hijet e buta AO lënë një katror të zi në dysheme kur pjesët janë larg njëra-tjetrës
+    if (ao) ao.enabled = LEVELS[level].ao && open < 0.03; // hijet e buta AO lënë një katror të zi në dysheme kur pjesët janë larg njëra-tjetrës
     for (const pl of Object.values(u.open)) {
       const k = partOpen(pl.delay), size = 1 + (pl.grow - 1) * k;
       tmp.copy(pl.off).multiplyScalar(k);
@@ -849,7 +922,7 @@ export function createViewer(container, opts = {}) {
   function endPulse() { if (pulse) pulse.mats.forEach((m) => m.emissive.setRGB(0, 0, 0)); pulse = null; }
   camera.position.copy(homePos()); controls.target.copy(TARGET); controls.update();
 
-  let composer = null, bloom = null, ao = null;
+  let composer = null, bloom = null, ao = null, output = null;
   try {
     // multisampled target: the composer otherwise loses the canvas anti-aliasing
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
@@ -864,20 +937,23 @@ export function createViewer(container, opts = {}) {
     }
     bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.34, 0.32, 2.2);
     composer.addPass(bloom);
-    composer.addPass(new OutputPass());
+    composer.addPass((output = new OutputPass()));
   } catch (e) { composer = null; }
 
-  let pc = null, spin = [];
+  let pc = null, spin = [], retired = [];
   function disposeTree(o) {
     o.traverse((n) => {
-      if (n.geometry) n.geometry.dispose();
-      if (n.material) [].concat(n.material).forEach((m) => { if (m.map) m.map.dispose(); if (m.emissiveMap) m.emissiveMap.dispose(); m.dispose(); });
+      if (n.geometry && !n.geometry.userData.shared) n.geometry.dispose();
+      if (n.material) [].concat(n.material).forEach((m) => { if (m.map) m.map.dispose(); if (m.emissiveMap) m.emissiveMap.dispose(); if (m.alphaMap) m.alphaMap.dispose(); m.dispose(); });
     });
   }
   function setBuild(b) {
     endPulse();
-    if (pc) { scene.remove(pc); disposeTree(pc); }
-    pc = assemble(b);
+    // PC-ja e vjetër lirohet pasi të jetë vizatuar e reja: kështu programet e kartelës grafike ripërdoren, jo rikompilohen.
+    const next = assemble(b);
+    if (pc) { scene.remove(pc); retired.push(pc); }
+    pc = next;
+    renderer.shadowMap.needsUpdate = true; mirrorDue = true;
     const light = isLight(b.caseColor || "#16171a");
     if (bloom) bloom.strength = light ? 0.2 : 0.34;
     renderer.toneMappingExposure = light ? 0.86 : 1.08; // white cases need less exposure to keep their detail
@@ -894,8 +970,45 @@ export function createViewer(container, opts = {}) {
     if (open) applyOpen();
   }
 
+  let width = 0, height = 0;
+  /* Cilësia përshtatet vetë me pajisjen: nëse kuadrot vonohen, së pari hiqen hijet e buta, pastaj ulet pak rezolucioni. */
+  const LEVELS = [{ ao: true, k: 1 }, { ao: false, k: 1 }, { ao: false, k: 0.8 }, { ao: false, k: 0.64 }, { ao: false, k: 0.5 }];
+  const ratioAt = (l) => Math.min(maxRatio, Math.max(maxRatio >= 1.5 ? 1 : 0.75, maxRatio * LEVELS[l].k)); // në ekrane të imta kurrë nën 1, që modeli të mos duket i trashë
+  const memo = preview ? "itcom-3d-p" : "itcom-3d";
+  let level = small ? 1 : 0;
+  if (opts.quality !== "max") try { level = Math.min(LEVELS.length - 1, Math.max(level, Number(sessionStorage.getItem(memo)) || 0)); } catch { /* pa memorie */ }
+  function setLevel(l) {
+    level = l;
+    if (ao) ao.enabled = LEVELS[l].ao && open < 0.03;
+    if (renderer.getPixelRatio() !== ratioAt(l)) {
+      renderer.setPixelRatio(ratioAt(l));
+      if (composer) composer.setPixelRatio(ratioAt(l));
+    }
+    try { sessionStorage.setItem(memo, l); } catch { /* pa memorie */ }
+  }
+  const meter = { t: [], from: 0, before: 0, start: 0, tries: 0, off: opts.quality === "max" };
+  function measure(now, gap) {
+    if (meter.off || document.hidden) return;
+    if (!meter.from) meter.from = now;
+    meter.t.push(gap);
+    if (meter.t.length < 30 && (now - meter.from < 1500 || meter.t.length < 6)) return;
+    const mid = meter.t.sort((a, b) => a - b)[meter.t.length >> 1];
+    meter.t = []; meter.from = 0;
+    if (meter.before && mid > meter.before * 0.9) {
+      // ulja nuk ndihmoi (p.sh. ekrani është 30 Hz për kursim baterie): kthehet cilësia
+      if (++meter.tries > 1) { setLevel(meter.start); meter.off = true; return; }
+    } else meter.tries = 0;
+    let l = level + 1;
+    while (l < LEVELS.length && ratioAt(l) === ratioAt(level) && !(LEVELS[level].ao && ao)) l++;
+    if (mid <= 23 || l >= LEVELS.length) { meter.before = 0; return; } // mbi ~43 kuadro/s: mjaft e rrjedhshme
+    if (!meter.before) meter.start = level;
+    meter.before = mid;
+    setLevel(l);
+  }
   function resize() {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
+    if (w === width && h === height) return;
+    width = w; height = h;
     renderer.setSize(w, h, false);
     if (composer) composer.setSize(w, h);
     camera.aspect = w / h;
@@ -912,22 +1025,25 @@ export function createViewer(container, opts = {}) {
       const [p, t] = openView();
       if (tween) flyTo(p, t, 700); else { camera.position.copy(p); controls.target.copy(t); controls.update(); }
     }
+    mirrorDue = true;
+    if (frames && !hold) draw(); // pa kuadër bosh pas ndryshimit të madhësisë
   }
+  let running = true, last = performance.now(), ticked = last, frames = 0, hold = false;
   const ro = new ResizeObserver(resize);
-  ro.observe(container);
   resize();
-
-  let running = true, last = performance.now(), frames = 0;
+  setLevel(level);
+  ro.observe(container);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function draw() {
-    controls.update();
+  function draw(dt) {
+    controls.update(dt);
     if (composer) composer.render(); else renderer.render(scene, camera);
+    if (retired.length) { retired.forEach(disposeTree); retired = []; }
     if (!frames++ && opts.onFirstFrame) opts.onFirstFrame();
     if (api.onDraw) api.onDraw();
   }
   // Vendi i çdo pjese në ekran (px brenda pamjes), për etiketat HTML.
   function places() {
-    const w = container.clientWidth, h = container.clientHeight, out = {};
+    const w = width, h = height, out = {};
     for (const slot of Object.keys(pc?.userData.open || {})) {
       const v = openAnchor(slot); v.y += TAG_AT[slot]; v.project(camera);
       out[slot] = { x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h, in: v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 };
@@ -935,9 +1051,15 @@ export function createViewer(container, opts = {}) {
     return out;
   }
   function loop(now) {
+    raf = running ? requestAnimationFrame(loop) : 0;
     if (!running) return;
-    requestAnimationFrame(loop);
-    if (preview && now - last < 30) return; // ballina: deri në ~30 kuadro/s mjaftojnë për rrotullimin e ngadaltë
+    const gap = now - ticked; ticked = now;
+    if (hold) return;
+    // Lëvizjet (hapja, kamera, gishti ose mausi) shkojnë me shpejtësinë e plotë të ekranit; kur sillen vetëm ventilatorët mjaftojnë ~30 kuadro/s.
+    const moving = !!(openTween || tween || pulse || dragging || now - lastInput < 900 || (controls.autoRotate && !coarse));
+    if (!moving && now - last < 30) return;
+    if (moving) measure(now, gap);
+    if (moving || ++still % 4 === 0) mirrorDue = true;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!reduce) spin.forEach((r) => { r.rotation.z += dt * 9; });
     if (openTween) {
@@ -958,7 +1080,45 @@ export function createViewer(container, opts = {}) {
       if (k >= 1) endPulse();
       else { const v = Math.sin(k * Math.PI) * 0.26; pulse.mats.forEach((m) => m.emissive.setRGB(0.05 * v, 0.42 * v, 1.0 * v)); }
     }
-    draw();
+    draw(dt);
+  }
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  let still = 0, raf = 0;
+  // Përgatit programet e kartelës grafike (modeli dhe efektet) pa e ngrirë faqen; ndërkohë mbetet fotoja e konfigurimit.
+  async function warm() {
+    if (!renderer.compileAsync || !pc) return;
+    const rest = () => new Promise((ok) => setTimeout(ok, 8)); // faqja merr frymë mes hapave
+    const compile = (what) => {
+      const before = renderer.getRenderTarget();
+      if (composer) renderer.setRenderTarget(composer.renderTarget1); // programet varen nga vendi ku vizatohet
+      try { return renderer.compileAsync(what, camera); } finally { renderer.setRenderTarget(before); }
+    };
+    hold = true;
+    try {
+      const effects = new THREE.Scene(), quad = new THREE.PlaneGeometry(1, 1);
+      const mats = [bloom?.materialHighPassFilter, ...(bloom?.separableBlurMaterials || []), bloom?.compositeMaterial, bloom?.blendMaterial];
+      if (ao?.enabled) mats.push(ao.normalMaterial, ao.gtaoMaterial, ao.pdMaterial, ao.copyMaterial, ao.blendMaterial);
+      mats.forEach((m) => { if (m) effects.add(new THREE.Mesh(quad, m)); });
+      const jobs = [compile(scene)];
+      await rest();
+      jobs.push(compile(effects));
+      await Promise.race([Promise.all(jobs), new Promise((ok) => setTimeout(ok, 8000))]);
+      // pa përpilim paralel në shfletues, pritja ndahet: një program për hap, jo të gjithë brenda kuadrit të parë
+      const settle = async () => { for (const p of [...renderer.info.programs]) { await rest(); p.getUniforms(); } };
+      await settle();
+      quad.dispose();
+      if (composer) {
+        // ngjyrat përfundimtare dhe hijet: një vizatim 1×1 px, që kuadri i parë i vërtetë të gjejë gjithçka gati
+        output.renderToScreen = true; output.render(renderer, null, composer.renderTarget2);
+        await rest();
+        const dot = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+        mirrorDue = false; renderer.shadowMap.needsUpdate = true;
+        renderer.setRenderTarget(dot); renderer.render(scene, camera); renderer.setRenderTarget(null);
+        dot.dispose(); mirrorDue = true;
+        await settle();
+      }
+    } catch (e) { renderer.setRenderTarget(null); console.warn("3D: përgatitja u kapërcye", e); }
+    hold = false; last = ticked = performance.now();
   }
   const api = {
     onDraw: null,
@@ -971,13 +1131,15 @@ export function createViewer(container, opts = {}) {
     homeNow: home,
     focus,
     highlight,
-    snapshot: (type = "image/jpeg", q = 0.85) => renderer.domElement.toDataURL(type, q),
+    snapshot: (type = "image/jpeg", q = 0.85) => { mirrorDue = true; draw(); return renderer.domElement.toDataURL(type, q); },
+    warm,
+    get level() { return level; },
     // one frame without starting the loop: compiles the shaders while the model is still off screen
-    renderOnce: draw,
-    pause() { running = false; },
-    resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } },
-    dispose() { running = false; ro.disconnect(); controls.dispose(); if (pc) disposeTree(pc); composer?.dispose?.(); renderer.dispose(); renderer.domElement.remove(); },
+    renderOnce: () => { mirrorDue = true; draw(); },
+    pause() { running = false; cancelAnimationFrame(raf); raf = 0; },
+    resume() { if (!running) { running = true; last = ticked = performance.now(); meter.t = []; meter.from = 0; raf = requestAnimationFrame(loop); } },
+    dispose() { api.pause(); ro.disconnect(); controls.dispose(); if (pc) disposeTree(pc); composer?.dispose?.(); renderer.dispose(); renderer.domElement.remove(); },
   };
-  requestAnimationFrame(loop);
+  raf = requestAnimationFrame(loop);
   return api;
 }
