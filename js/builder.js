@@ -163,7 +163,112 @@
     $("#bAdd").disabled = errs.length > 0 || missing.length > 0;
   }
 
+  /* ------------------------------------------------------------ PC-ja e hapur: çfarë bën çdo pjesë */
+  const WHAT = {
+    cpu: "Truri i PC-së. Bën llogaritjet e çdo programi dhe loje.",
+    mb: "Lidh të gjitha pjesët. Soketi i saj përcakton cilët procesorë përputhen.",
+    ram: "Memoria e punës. Sa më e madhe, aq më shumë programe rrinë hapur njëherësh.",
+    gpu: "Krijon pamjen në ekran. Është pjesa që ndikon më shumë te lojërat.",
+    cooler: "Ia largon nxehtësinë procesorit, që të punojë shpejt dhe në qetësi.",
+    ssd: "Ruan sistemin, lojërat dhe skedarët, edhe kur PC-ja është e fikur.",
+    psu: "I jep rrymë çdo pjese. Duhet të ketë rezervë mbi konsumin.",
+    case: "I mban të gjitha dhe lë ajrin e freskët të kalojë nëpër to.",
+  };
+  // Një fakt për pjesën e zgjedhur, vetëm nga specifikat që përdor kontrolli i përputhshmërisë.
+  function factOf(slot, parts) {
+    const s = spec(parts[slot]), cs = spec(parts.case) || {}, mb = spec(parts.mb) || {};
+    if (!s) return "";
+    if (slot === "cpu") return `Soketi ${s.socket} · deri ${s.tdp} W`;
+    if (slot === "mb") return `Soketi ${s.socket} · memorie ${s.ram}`;
+    if (slot === "ram") return `${s.type}${mb.ram ? ` · pllaka amë kërkon ${mb.ram}` : ""}`;
+    if (slot === "gpu") return `${s.len} mm e gjatë${cs.gpuMax ? ` · kasa pranon deri ${cs.gpuMax} mm` : ""}`;
+    if (slot === "cooler") return s.kind === "aio" ? `Me ujë · radiator ${s.rad} mm${cs.rads ? ` · kasa pranon ${cs.rads.join(", ")} mm` : ""}` : `Me ajër · ${s.height} mm i lartë${cs.coolerMax ? ` · kasa pranon deri ${cs.coolerMax} mm` : ""}`;
+    if (slot === "ssd") return "Vendoset direkt në pllakën amë, pa kabllo";
+    if (slot === "psu") return `Ky PC përdor rreth ${watts(parts)} W nga ${s.watt} W`;
+    return s.gpuMax ? `Kartela grafike deri ${s.gpuMax} mm · ftohës deri ${s.coolerMax} mm` : "";
+  }
+  /* Etiketat mbi model dhe karta shpjeguese; e njëjta në ballinë dhe në konfigurues.
+     o = { stage, canvas, btn?, always?, viewer(), parts(), onToggle?(on), change?(slot) }
+     always: karta rri gjithmonë nën model (ballina) dhe punon edhe pa 3D. */
+  function explainer(o) {
+    const tags = document.createElement("div"), card = document.createElement("div");
+    tags.className = "xtags"; card.className = "xcard"; tags.hidden = true; card.hidden = !o.always;
+    o.canvas.append(tags); o.stage.append(card);
+    let on = false, cur = null;
+    const arrow = (d) => svg(d < 0 ? '<path d="m15 18-6-6 6-6"/>' : '<path d="m9 18 6-6-6-6"/>');
+    const list = () => SLOTS.filter((s) => o.parts()[s.key] && byId[o.parts()[s.key]]);
+    function renderTags() {
+      tags.innerHTML = list().map((s, i) => `<button type="button" class="xtag" data-x="${s.key}" aria-pressed="${s.key === cur}"><i>${i + 1}</i><span>${s.label}</span></button>`).join("");
+      tags.classList.toggle("has-sel", !!cur);
+      place();
+    }
+    function renderCard() {
+      const all = list(), i = all.findIndex((s) => s.key === cur);
+      const layers = svg('<path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>');
+      if (i < 0) {
+        const intro = o.always && !on;
+        card.innerHTML = `<div class="xcard__txt">${intro ? `<b>Çfarë ka brenda një PC?</b><p>${all.length} pjesë. Hape dhe shiko çfarë bën secila.</p>` : `<b>${all.length} pjesë, një PC</b><p>Prek një pjesë për të parë çfarë bën, ose shihi me radhë.</p>`}</div>
+          <div class="xcard__names">${all.map((s, n) => `<button type="button" data-x="${s.key}"><i>${n + 1}</i>${s.label}</button>`).join("")}</div>
+          <div class="xcard__nav">${intro && o.viewer() ? `<button type="button" class="xcard__go" data-xopen="1">${layers}Shiko brenda</button>` : `<button type="button" class="xcard__go" data-xgo="1">Nis shpjegimin ${arrow(1)}</button>${o.always && on ? `<button type="button" class="xcard__all" data-xopen="0">Montoje</button>` : ""}`}</div>`;
+        return;
+      }
+      const s = all[i], p = byId[o.parts()[s.key]], fact = factOf(s.key, o.parts());
+      card.innerHTML = `<div class="xcard__txt" aria-live="polite"><small>${i + 1} / ${all.length}</small><b>${s.label}</b><p>${WHAT[s.key]}</p></div><div class="xcard__sel"><p class="xcard__pick">${esc(p.name)}</p>${fact ? `<p class="xcard__fact">${esc(fact)}</p>` : ""}</div>
+        <div class="xcard__nav"><button type="button" class="xcard__btn" data-xgo="-1" aria-label="Pjesa e mëparshme">${arrow(-1)}</button><button type="button" class="xcard__btn" data-xgo="1" aria-label="Pjesa tjetër">${arrow(1)}</button><button type="button" class="xcard__all" data-xall>Të gjitha</button>${o.change ? `<button type="button" class="xcard__all" data-xchange="${s.key}">Ndrysho</button>` : ""}</div>`;
+    }
+    function place() {
+      const v = o.viewer();
+      if (!on || !v) return;
+      const at = v.places(), w = tags.clientWidth;
+      tags.querySelectorAll(".xtag").forEach((b) => {
+        const a = at[b.dataset.x];
+        b.hidden = !a || (!!cur && b.dataset.x !== cur); // pjesa e zgjedhur mbetet vetëm
+        if (!a) return;
+        const half = b.offsetWidth / 2 + 6;
+        b.style.transform = `translate(${Math.max(half, Math.min(w - half, a.x)).toFixed(1)}px, ${a.y.toFixed(1)}px) translate(-50%, -50%)`;
+      });
+    }
+    function select(slot, focusCard) {
+      if (!on && !o.always) return;
+      cur = slot; if (on) renderTags(); renderCard();
+      const v = on ? o.viewer() : null; v?.focus(slot); if (slot) v?.highlight(slot, 1400);
+      if (focusCard) card.querySelector("[data-xgo='1']")?.focus({ preventScroll: true });
+    }
+    const step = (d) => { const all = list(), i = all.findIndex((s) => s.key === cur); const n = i + d; select(i < 0 ? (d > 0 ? all[0].key : all[all.length - 1].key) : n < 0 || n >= all.length ? null : all[n].key, true); };
+    function set(v, ms) {
+      const vw = o.viewer();
+      if (v === on || (v && !vw)) return;
+      on = v; cur = null;
+      vw?.setOpen(on, ms);
+      if (vw) vw.onDraw = on ? place : null;
+      o.stage.classList.toggle("is-open", on);
+      if (o.btn) { o.btn.setAttribute("aria-pressed", on); o.btn.querySelector("span").textContent = on ? "Montoje" : "Shiko brenda"; }
+      tags.hidden = !on; card.hidden = !on && !o.always;
+      if (on) renderTags();
+      renderCard();
+      o.onToggle?.(on);
+    }
+    tags.addEventListener("click", (e) => { const b = e.target.closest("[data-x]"); if (b) select(b.dataset.x === cur ? null : b.dataset.x, true); });
+    card.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.x) { if (!on) set(true); select(b.dataset.x, true); }
+      else if (b.dataset.xopen) { set(b.dataset.xopen === "1"); card.querySelector(".xcard__go")?.focus({ preventScroll: true }); }
+      else if (b.dataset.xgo) step(Number(b.dataset.xgo));
+      else if ("xall" in b.dataset) select(null, true);
+      else if (b.dataset.xchange) o.change(b.dataset.xchange);
+    });
+    // Shigjetat ← → kalojnë pjesët edhe nga tastiera (p.sh. gjatë një prezantimi).
+    const key = (e) => {
+      if ((!on && !cur) || (e.key !== "ArrowRight" && e.key !== "ArrowLeft") || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1);
+    };
+    o.btn?.addEventListener("click", () => set(!on));
+    if (o.always) renderCard();
+    return { set, select, step, key, get on() { return on; }, get cur() { return cur; }, refresh() { if (cur && !list().some((s) => s.key === cur)) cur = null; if (on) renderTags(); if (on || o.always) renderCard(); } };
+  }
+
   /* ------------------------------------------------------------ 3D */
+  let explain = null;
   let viewer = null, loading = null, pending = false;
   function sceneOf(s) {
     const b = { rgb: s.rgb };
@@ -171,6 +276,8 @@
     const cs = spec(s.parts.case);
     b.caseColor = cs?.colors?.[s.color || 0] || "#16171a";
     const gp = byId[s.parts.gpu];
+    b.cpuLabel = (byId[s.parts.cpu]?.name || "").replace(/^(AMD|Intel)\s+/i, "");
+    b.ssdLabel = (byId[s.parts.ssd]?.name || "").replace(/^(Samsung|WD_BLACK|WD|Western Digital|Kingston|Crucial)\s+/i, "");
     b.gpuLabel = gp ? (/radeon/i.test(gp.name) ? "RADEON" : "GEFORCE RTX") : "";
     return b;
   }
@@ -188,7 +295,7 @@
     stage.classList.add("is-updating");
     requestAnimationFrame(() => requestAnimationFrame(() => {
       pending = false;
-      try { viewer.setBuild(scene()); } catch (e) { console.error(e); }
+      try { viewer.setBuild(scene()); explain?.refresh(); } catch (e) { console.error(e); }
       const f = afterBuild; afterBuild = null;
       try { f && f(); } catch (e) { console.error(e); }
       clearTimeout(updTimer);
@@ -235,7 +342,7 @@
     persist();
   }
   // Kamera afrohet te pjesa dhe pjesa theksohet shkurt (kur hapet hapi ose ndërrohet pjesa).
-  const showPart = (slot) => { if (!viewer) return; viewer.focus(slot); viewer.highlight(slot); };
+  const showPart = (slot) => { if (!viewer) return; if (explain?.on) return explain.select(slot); viewer.focus(slot); viewer.highlight(slot); };
 
   /* ------------------------------------------------------------ lidhja e ndarë e konfigurimit */
   // Kompakt dhe e lexueshme: pjesët sipas rendit të hapave, pastaj ngjyra e kasës, RGB-ja dhe montimi.
@@ -279,6 +386,8 @@
   const setBackground = (off) => [...document.body.children].forEach((el) => { if (!KEEP.has(el.id) && el.tagName !== "SCRIPT") el.inert = off; });
   function open(saved) {
     // Nga një lidhje e ndarë: pjesët që nuk shiten më zëvendësohen me konfigurimin bazë dhe klienti njoftohet.
+    const tour = saved?.code === "pjeset"; // #builder=pjeset: hapet direkt me shpjegimin e pjesëve
+    if (tour) saved = null;
     if (saved && saved.code) {
       const d = decodeBuild(saved.code);
       saved = { parts: validParts(d.parts), color: d.color, rgb: d.rgb, assembly: d.assembly };
@@ -303,13 +412,14 @@
     }
     renderPresets();
     renderAll();
-    load3d().then(() => { viewer?.resume(); update3d(); });
+    load3d().then(() => { viewer?.resume(); update3d(); if (tour) setTimeout(() => { if (!root.hidden) explain.set(true); }, 900); });
     $("#bClose").focus();
     requestAnimationFrame(() => { if (!root.hidden && !root.contains(document.activeElement)) $("#bClose").focus(); });
   }
   // hide(): vetëm pamja. close(): edhe adresa, duke u kthyer te faqja nga erdhi klienti; `after` thirret pasi të jetë kthyer.
   function hide() {
     if (root.hidden) return;
+    explain?.set(false, 0);
     root.classList.remove("is-full");
     $("#bFull").setAttribute("aria-pressed", "false");
     $("#bFull span").textContent = "Pamje e plotë";
@@ -364,15 +474,27 @@
       $("#bpNote").textContent = cur.note || "";
       stage.setAttribute("aria-label", `Pamje 3D e PC-së: ${cur.name}`);
       if (pv) { pv.setBuild(sceneOf(cur)); if (!visible) pv.renderOnce(); } else posterFor(cur);
+      inside.refresh();
     }
     const webgl = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } })();
+    // "Shiko brenda": PC-ja hapet pjesë-pjesë, me emrat dhe shpjegimin e secilës. Herën e parë që shihet, hapet vetë.
+    const inside = explainer({ stage, canvas: $("#bpCanvas"), always: true, viewer: () => pv, parts: () => cur.parts, onToggle: (on) => { touched = true; pv?.setAutoRotate(!on); } });
+    stage.addEventListener("keydown", inside.key);
+    let touched = false, auto = 0;
+    const autoOpen = () => {
+      clearTimeout(auto);
+      if (touched || !pv || !visible || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      auto = setTimeout(() => { const b = $("#bpCanvas").getBoundingClientRect(); if (!touched && visible && root.hidden && Math.min(b.bottom, innerHeight) - Math.max(b.top, 0) > b.height * 0.7) inside.set(true, 2200); }, 1600);
+    };
+    stage.addEventListener("pointerdown", () => { touched = true; }, { once: true });
+    addEventListener("scroll", () => { if (!touched) autoOpen(); }, { passive: true });
     // Modeli i gjallë zëvendëson foton e të njëjtit konfigurim pa u vënë re (i njëjti kënd dhe kuadër).
     function start() {
       if (started || !webgl) return;
       started = true;
       if (visible) stage.classList.add("is-loading");
       import(BASE + "pc3d.js").then((mod) => {
-        pv = mod.createViewer($("#bpCanvas"), { preview: true, onFirstFrame: () => { stage.classList.remove("is-loading"); stage.classList.add("is-live"); } });
+        pv = mod.createViewer($("#bpCanvas"), { preview: true, onFirstFrame: () => { stage.classList.remove("is-loading"); stage.classList.add("is-live"); inside.refresh(); autoOpen(); } });
         pv.setBuild(sceneOf(cur));
         pv.setAutoRotate(true);
         if (!visible || !root.hidden) { pv.pause(); pv.renderOnce(); }
@@ -388,6 +510,7 @@
       new IntersectionObserver((es) => es.forEach((e) => {
         visible = e.isIntersecting;
         if (pv) { if (visible && root.hidden) pv.resume(); else pv.pause(); }
+        autoOpen();
       })).observe(stage);
     } else { visible = true; start(); }
     $("#bpPresets").addEventListener("click", (e) => {
@@ -466,6 +589,7 @@
   }
 
   function thumbnail() {
+    if (explain?.on) { explain.set(false, 0); viewer.renderOnce(); }
     try {
       const src = $("#bCanvas canvas");
       if (!src) return null;
@@ -507,7 +631,7 @@
     const d = t.dataset;
     if (d.bslot) { st.open = st.open === d.bslot ? null : d.bslot; renderSteps(); persist(); if (st.open) showPart(st.open); }
     else if (d.bpick) { const [slot, id] = d.bpick.split("|"); pick(slot, id); }
-    else if (d.bpreset) { const p = PRESETS.find((x) => x.key === d.bpreset); st.parts = { ...p.parts }; st.rgb = p.rgb; st.color = p.color; st.open = null; renderAll(() => viewer?.focus(null)); A.toast(`U ngarkua konfigurimi “${esc(p.name)}”`); }
+    else if (d.bpreset) { const p = PRESETS.find((x) => x.key === d.bpreset); st.parts = { ...p.parts }; st.rgb = p.rgb; st.color = p.color; st.open = null; renderAll(() => (explain?.on ? explain.select(null) : viewer?.focus(null))); A.toast(`U ngarkua konfigurimi “${esc(p.name)}”`); }
     else if (d.bcolor) { st.color = Number(d.bcolor); renderLook(); update3d(); persist(); }
     else if ("brgb" in d) { st.rgb = d.brgb || null; renderLook(); update3d(); persist(); }
   });
@@ -517,7 +641,20 @@
   $("#bSave").addEventListener("click", saveBuild);
   $("#bShare").addEventListener("click", shareBuild);
   $("#bAsk").addEventListener("click", askTeam);
-  $("#bReset").addEventListener("click", () => viewer?.resetView());
+  explain = explainer({
+    stage: root.querySelector(".builder__stage"), canvas: $("#bCanvas"), btn: $("#bOpenPc"),
+    viewer: () => viewer, parts: () => st.parts,
+    onToggle: (on) => { if (on) { $("#bSpin").setAttribute("aria-pressed", "false"); viewer?.setAutoRotate(false); } },
+    change: (slot) => {
+      if (root.classList.contains("is-full")) setFull(false);
+      if (innerWidth <= 760) explain.set(false); // në telefon lista e pjesëve ka nevojë për vendin
+      st.open = slot; renderSteps(); persist();
+      const head = root.querySelector(`[data-bslot="${slot}"]`);
+      head?.scrollIntoView({ block: "nearest", behavior: "smooth" }); head?.focus({ preventScroll: true });
+    },
+  });
+  root.addEventListener("keydown", explain.key);
+  $("#bReset").addEventListener("click", () => (explain.on ? explain.select(null) : viewer?.resetView()));
   // Pamje e plotë: lista fshihet dhe modeli merr gjithë hapësirën; Escape ose i njëjti buton e kthen.
   const setFull = (on) => {
     root.classList.toggle("is-full", on);

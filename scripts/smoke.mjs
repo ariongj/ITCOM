@@ -131,6 +131,27 @@ const flows = {
     ok('"Shiko shportën" hap shportën', await k.evaluate(() => document.querySelector('#cart').classList.contains('open') && document.querySelector('#builder').hidden && !document.querySelector('main').inert), await seen());
     ok('konfiguruesi · gabime', !p.errs.length && !q.errs.length && !k.errs.length, [...p.errs, ...q.errs, ...k.errs]);
   },
+  async shpjegimi() {
+    // "Çfarë ka brenda një PC?": pa 3D shpjegimi punon si tekst, pjesë pas pjese.
+    const p = await open('');
+    const card = p.locator('.bp .xcard'), text = async () => (await card.innerText()).replace(/\s+/g, ' ');
+    ok('shpjegimi · fillimi', /brenda një PC/.test(await text()), await text());
+    await card.locator('.xcard__go').click();
+    const seen = new Set();
+    for (let i = 1; i <= 8; i++) {
+      const t = await text(); seen.add(await card.locator('.xcard__txt b').innerText());
+      ok(`shpjegimi · pjesa ${i}`, t.startsWith(`${i} / 8`) && (await card.locator('.xcard__pick').innerText()).length > 3 && (await card.locator('.xcard__fact').innerText()).length > 5, t);
+      ok(`shpjegimi · fokusi mbetet te shigjeta ${i}`, await p.evaluate(() => document.activeElement?.dataset?.xgo === '1'));
+      if (i < 8) await p.keyboard.press('ArrowRight');
+    }
+    ok('shpjegimi · tetë pjesë të ndryshme', seen.size === 8, [...seen]);
+    await card.locator('[data-xgo="1"]').click(); ok('shpjegimi · në fund kthehet te fillimi', /brenda një PC/.test(await text()), await text());
+    await p.click('[data-bp="g4k"]'); await card.locator('.xcard__go').click();
+    ok('shpjegimi ndjek konfigurimin', (await card.locator('.xcard__pick').innerText()) === (await p.locator('#bpParts b').first().innerText()), await text());
+    const q = await open('#builder=pjeset', { width: 390, height: 844 });
+    ok('lidhja e shpjegimit hap konfiguruesin', await q.evaluate(() => !document.querySelector('#builder').hidden && document.querySelector('.builder__stage .xcard').hidden));
+    ok('shpjegimi · gabime', !p.errs.length && !q.errs.length, [...p.errs, ...q.errs]);
+  },
   async terminet() {
     const p = await open('#/servisi');
     await p.click('#bookForm button[type=submit]'); await p.waitForTimeout(100);

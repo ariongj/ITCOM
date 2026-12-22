@@ -2606,7 +2606,7 @@ p.footer__demo { margin-block: 0; margin-inline: auto; }
 @media (prefers-reduced-motion: reduce) { .bp__poster, .bp__hint, .bp__loading { transition: none; } }
 @media (max-width: 900px) {
   .bp { grid-template-columns: 1fr; }
-  .bp__stage { order: -1; min-height: 0; height: clamp(300px, 64vw, 480px); }
+  .bp__stage { order: -1; min-height: 0; }
 }
 @media (max-width: 760px) {
   .bp__copy { padding: 20px 18px 22px; }
@@ -2860,3 +2860,81 @@ p.footer__demo { max-width: var(--container); }
 }
 /* Butonat kryesorë në telefon: të paktën 44 px të lartë */
 @media (max-width: 760px) { .btn--cta, .btn--primary { min-height: 44px; } }
+
+/* ==========================================================================
+   PC-ja e hapur: etiketat mbi pjesët dhe karta që shpjegon secilën (ballina dhe konfiguruesi)
+   ========================================================================== */
+.xtags { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.xtag { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 3px 12px 3px 4px; border: 1px solid rgb(255 255 255 / .2); border-radius: 999px; background: rgb(12 16 26 / .82); color: #fff; font: inherit; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; pointer-events: auto; animation: xtag-in .45s .75s ease both; }
+.xtag::after { content: ""; position: absolute; inset: -7px -2px; }
+.xtag i { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--cta); color: #fff; font-style: normal; font-size: 12.5px; font-weight: 800; }
+.xtag:hover { background: rgb(30 38 56 / .95); border-color: rgb(255 255 255 / .45); }
+.xtag:focus-visible { outline: 3px solid #4b93ff; outline-offset: 2px; }
+.xtag[aria-pressed="true"] { background: #fff; color: #0b0c10; border-color: #fff; }
+.xtag[hidden] { display: none; }
+@keyframes xtag-in { from { opacity: 0; } }
+/* Karta rri në një brez nën model: nuk mbulon asnjë pjesë dhe lartësia nuk ndryshon nga një pjesë te tjetra */
+.xcard { flex: none; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; align-items: center; gap: 10px 24px; min-height: 132px; padding: 16px 20px; border-top: 1px solid rgb(255 255 255 / .1); background: #0c101a; color: #f3f5f9; text-align: left; }
+.xcard[hidden] { display: none; }
+.xcard__txt { display: grid; gap: 4px; }
+.xcard__txt:nth-last-child(3):has(+ .xcard__names) { grid-column: span 2; }
+.xcard__names { display: none; }
+.xcard__sel { display: grid; gap: 4px; min-width: 0; }
+.xcard__txt small { font-size: 12.5px; font-weight: 700; color: #8fbaff; }
+.xcard__txt b { font-size: 19px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+.xcard p { margin: 0; font-size: 14.5px; line-height: 1.45; color: #d5dae4; }
+.xcard .xcard__pick { font-weight: 700; color: #fff; }
+.xcard .xcard__fact { font-size: 13px; color: #aab3c4; }
+.xcard__nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.xcard__btn, .xcard__go, .xcard__all { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1px solid rgb(255 255 255 / .2); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.xcard__btn { width: 44px; }
+.xcard__go { padding: 0 18px; border-color: var(--cta); background: var(--cta); }
+.xcard__all { padding: 0 14px; }
+.xcard__btn:hover, .xcard__all:hover { background: rgb(255 255 255 / .12); }
+.xcard__go:hover { background: var(--cta-hover); }
+.xcard__nav button:focus-visible { outline: 3px solid #4b93ff; outline-offset: 2px; }
+.xcard .icon { width: 18px; height: 18px; }
+.builder__stage.is-open .builder__look, .builder__stage.is-open .builder__hint, .bp__stage.is-open .bp__hint { display: none; }
+.builder__stage.is-open { display: flex; flex-direction: column; }
+.builder__stage.is-open .builder__canvas { position: relative; inset: auto; flex: 1 1 auto; min-height: 0; }
+.builder__stage.is-open #bSpin { display: none; }
+.bp__stage { display: flex; flex-direction: column; }
+.bp__view { position: relative; flex: 1 1 auto; min-height: 420px; }
+/* Kolona e modelit në ballinë është e ngushtë: teksti sipër, zgjedhja dhe butonat poshtë */
+.bp__stage .xcard { grid-template-columns: minmax(0, 1fr) auto; min-height: 160px; }
+.bp__stage .xcard__txt { grid-column: 1 / -1; }
+.bp__stage .xcard__txt:has(+ .xcard__names) { grid-column: 1; }
+@media (max-width: 1100px) {
+  .builder__stage .xcard { grid-template-columns: minmax(0, 1fr) auto; }
+  .builder__stage .xcard__txt { grid-column: 1 / -1; }
+  .builder__stage .xcard__txt:has(+ .xcard__names) { grid-column: 1; }
+}
+@media (max-width: 900px) {
+  .bp__view { flex: none; min-height: 0; height: clamp(300px, 64vw, 480px); }
+}
+@media (max-width: 760px) {
+  /* Telefoni: numrat mbi model, shpjegimi poshtë tij */
+  .xtag { padding: 0; border-color: transparent; background: none; }
+  .xtag span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .xtag i { width: 28px; height: 28px; border: 2px solid rgb(255 255 255 / .85); font-size: 13px; }
+  .xtag:hover, .xtag[aria-pressed="true"] { background: none; border-color: transparent; }
+  .xtag[aria-pressed="true"] i { background: #fff; color: #0b0c10; }
+  .builder__stage .xcard, .bp__stage .xcard { grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 10px; min-height: 254px; padding: 12px 16px 14px; }
+  .xcard .xcard__txt, .xcard .xcard__txt:has(+ .xcard__names) { grid-column: 1; }
+  .xcard__names { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .xcard__names button { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0; border: 0; background: none; color: #e6eaf2; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .xcard__names button:focus-visible { outline: 3px solid #4b93ff; outline-offset: 2px; border-radius: 6px; }
+  .xcard__names i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--cta); color: #fff; font-style: normal; font-size: 11.5px; font-weight: 800; }
+  .xcard__nav { justify-content: flex-start; }
+  .xcard__txt b { font-size: 17px; }
+  .builder__main:has(> .builder__stage.is-open) { grid-template-rows: 66vh minmax(0, 1fr); }
+  .builder__stage.is-open .builder__tools { flex-direction: row; }
+  .builder__stage.is-open #bReset { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .xtag { animation: none; } }
+/* Telefona të shkurtër: modeli merr më shumë vend, lista e emrave hiqet (numrat mbi model mbeten) */
+@media (max-width: 760px) and (max-height: 740px) {
+  .builder__main:has(> .builder__stage.is-open) { grid-template-rows: 74vh minmax(0, 1fr); }
+  .builder__stage .xcard { min-height: 0; }
+  .builder__stage .xcard__names { display: none; }
+}

@@ -184,7 +184,9 @@ function motherboard(spec = {}) {
   for (let i = 0; i < 6; i++) add(g, CYL(0.28, 0.28, 0.9, 16), M.metal("#2b2d31", 0.3, 0.9), fx(9.4 + i * 0.7), fy(5.4), 0.6).rotation.x = Math.PI / 2;
   // CPU socket with retention frame
   add(g, RB(5.6, 5.6, 0.3, 0.15, 1), M.metal("#9ea3ab", 0.3, 0.9), SOCKET.x, SOCKET.y, 0.35);
-  add(g, RB(4.2, 4.2, 0.5, 0.1), M.metal("#b9bdc4", 0.25, 0.9), SOCKET.x, SOCKET.y, 0.5);
+  add(g, RB(4.2, 4.2, 0.5, 0.1), M.plastic("#15171b", 0.6), SOCKET.x, SOCKET.y, 0.28);
+  const pins = canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#1b1d22"; c.fillRect(0, 0, w, h); c.fillStyle = "#b08d3e"; for (let y = 6; y < h; y += 8) for (let x = 6; x < w; x += 8) if (Math.abs(x - 64) > 18 || Math.abs(y - 64) > 18) c.fillRect(x, y, 3, 3); });
+  add(g, new THREE.PlaneGeometry(3.8, 3.8), new THREE.MeshStandardMaterial({ map: pins, roughness: 0.5, metalness: 0.4 }), SOCKET.x, SOCKET.y, 0.54);
   add(g, RB(0.2, 5, 0.2, 0.05, 1), M.metal("#c6cad1", 0.25, 0.9), SOCKET.x + 3.1, SOCKET.y, 0.5);
   // RAM slots with latches
   for (let i = 0; i < 4; i++) {
@@ -219,10 +221,18 @@ function ramSticks(spec = {}, rgb) {
   const c = spec.color || "#1d1e22";
   const body = M.metal(c, 0.42, 0.65);
   const edge = M.metal(shade(c, isLight(c) ? -0.12 : 0.1), 0.3, 0.8);
+  const ink = isLight(c) ? "#1b1e24" : "#eef1f6";
+  const print = canvasTex(1024, 252, (k, w, h) => {
+    k.fillStyle = c; k.fillRect(0, 0, w, h); k.strokeStyle = isLight(c) ? "rgb(0 0 0 / .14)" : "rgb(255 255 255 / .16)"; k.lineWidth = 5;
+    for (let n = 0; n < 5; n++) { k.beginPath(); k.moveTo(w - 330 + n * 62, h - 24); k.lineTo(w - 230 + n * 62, 24); k.stroke(); }
+    k.fillStyle = ink; k.font = "bold 104px Arial"; k.textBaseline = "middle"; k.fillText(spec.type || "RAM", 56, h / 2 + 4);
+  });
+  const side = new THREE.MeshStandardMaterial({ map: print, roughness: 0.45, metalness: 0.35 });
   for (const i of [1, 3]) {
     const x = fx(18.6 + i * 0.95);
     add(g, RB(0.18, 13.3, 3.4, 0.05, 1), M.pcb("#0f3d24"), x, fy(8.8), 2.5);                      // module PCB
     for (const s of [-1, 1]) add(g, RB(0.2, 13.3, 3.6, 0.08, 1), body, x + s * 0.24, fy(8.8), 2.7); // heat spreaders
+    add(g, new THREE.PlaneGeometry(12.6, 3.1), side, x + 0.345, fy(8.8), 2.7).rotation.set(0, Math.PI / 2, Math.PI / 2); // shihet kur memoria del nga PC-ja
     add(g, RB(0.75, 13.3, 0.35, 0.1, 1), edge, x, fy(8.8), 4.45);                                   // top rail
     if (spec.rgb) add(g, RB(0.6, 12.9, 0.55, 0.12, 1), M.glow(rgb || "#ffffff", rgb ? 2.2 : 1), x, fy(8.8), 4.85);
   }
@@ -484,6 +494,40 @@ function glassMat(light = false) {
   return new THREE.MeshPhysicalMaterial({ color: light ? "#e6ebf2" : "#566173", transparent: true, opacity: light ? 0.05 : 0.045, roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.1, depthWrite: false });
 }
 
+// Procesori: baza e gjelbër, mbulesa metalike dhe emri i modelit (lexohet kur PC-ja hapet pjesë-pjesë).
+function processor(label = "") {
+  const g = new THREE.Group();
+  add(g, RB(4.2, 4.2, 0.2, 0.12, 1), M.pcb("#1f5a3c"), 0, 0, -0.12);
+  add(g, RB(3.7, 3.7, 0.3, 0.16), M.metal("#c9ccd2", 0.25, 0.95), 0, 0, 0.05);
+  const words = String(label).split(" ").filter(Boolean);
+  if (words.length) {
+    const t = canvasTex(256, 256, (c, w, h) => {
+      c.fillStyle = "#12151b"; c.textAlign = "center"; c.font = "bold 50px Arial";
+      const rows = [words.slice(0, -1).join(" "), words.slice(-1)[0]].filter(Boolean);
+      rows.forEach((x, i) => c.fillText(x, w / 2, h / 2 + 16 + (i - (rows.length - 1) / 2) * 56, w - 24));
+    });
+    add(g, new THREE.PlaneGeometry(3.3, 3.3), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.7 }), 0, 0, 0.21);
+  }
+  return g;
+}
+
+// Disku M.2: pllaka e hollë me çipa, kontaktet dhe etiketa. Në PC rri nën ftohësin e pllakës amë.
+function m2Drive(label = "") {
+  const g = new THREE.Group();
+  add(g, RB(8, 2.2, 0.12, 0.04, 1), M.pcb("#12161d"), 0, 0, 0);
+  add(g, RB(0.5, 1.9, 0.13, 0.02, 1), M.plastic("#8f7028", 0.7), -3.8, 0, 0);
+  for (const [x, w] of [[-2.5, 1.3], [-0.6, 1.8], [2.4, 2.4]]) add(g, RB(w, 1.5, 0.16, 0.04, 1), M.plastic("#0a0b0e", 0.4), x, 0, 0.12);
+  const t = canvasTex(1024, 256, (c, w, h) => {
+    const bg = c.createLinearGradient(0, 0, w, 0); bg.addColorStop(0, "#16191f"); bg.addColorStop(1, "#2a303b"); c.fillStyle = bg; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#4b93ff"; c.fillRect(0, 0, 14, h);
+    c.fillStyle = "#f2f4f8"; c.font = "bold 92px Arial"; c.fillText(label || "SSD", 48, 124, w - 90);
+    c.fillStyle = "#aeb6c4"; c.font = "bold 52px Arial"; c.fillText("M.2 NVMe SSD", 48, 204);
+  });
+  add(g, RB(5.9, 1.7, 0.05, 0.02, 1), M.plastic("#16191f", 0.5), 0.9, 0, 0.22);
+  add(g, new THREE.PlaneGeometry(5.8, 1.6), new THREE.MeshStandardMaterial({ map: t, roughness: 0.45 }), 0.9, 0, 0.25);
+  return g;
+}
+
 /* ------------------------------------------------------------------ full PC */
 const sleeve = (b) => (isLight(b.caseColor || "#16171a") ? "#e9eaee" : "#17181b");
 // b = { case, caseColor, mb, cpu, ram, gpu, cooler, psu, rgb }  (each a BUILD spec object, possibly null)
@@ -496,6 +540,8 @@ export function assemble(b) {
   root.add(shellGroup);
   // Për konfiguruesin: ku ndodhet çdo pjesë (kamera afrohet aty) dhe cilat objekte e përbëjnë (theksohen kur zgjidhen).
   const parts = { case: [shellGroup] }, anchors = {};
+  const wires = new THREE.Group(); // kabllot e brendshme: fshihen kur pjesët largohen nga njëra-tjetra
+  root.add(wires);
 
   const zb = -W / 2 + 1.4;
   const mbX = -D / 2 + 2.2 + MB_W / 2;
@@ -509,7 +555,7 @@ export function assemble(b) {
     if (b.ram) { const r = ramSticks(b.ram, rgb); r.position.copy(mb.position); root.add(r); parts.ram = [r]; anchors.ram = new THREE.Vector3(mbX + fx(19.5), mbY + fy(8.8), zb + 3); }
   }
   const sock = new THREE.Vector3(mbX + SOCKET.x, mbY + SOCKET.y, zb + 0.7);
-  if (b.cpu) { parts.cpu = [add(root, RB(3.9, 3.9, 0.35, 0.1), M.metal("#c9ccd2", 0.25, 0.95), sock.x, sock.y, sock.z)]; anchors.cpu = sock.clone(); }
+  if (b.cpu) { const c = processor(b.cpuLabel); c.position.copy(sock); root.add(c); parts.cpu = [c]; anchors.cpu = sock.clone(); }
   if (b.cooler) {
     if (b.cooler.kind === "aio") {
       const pump = pumpHead(b.cooler, rgb);
@@ -545,22 +591,30 @@ export function assemble(b) {
       if (cs.front === "glass") {
         // fans on the shroud (O11 style): the cable goes back through a grommet in the motherboard tray, below the board
         const tz = -W / 2 + 0.62;
-        cable(root, [p, new THREE.Vector3(p.x, p.y + 0.3, p.z + 2.2), new THREE.Vector3(p.x + 1.5, 13.2, p.z + 0.6), new THREE.Vector3(p.x + 2.5, 12.3, tz + 0.1)], 6, new THREE.Vector3(1, 0, 0), sleeve(b), 0.15);
-        add(root, RB(3.4, 1.3, 0.24, 0.3, 2), M.plastic("#07080a", 0.8), p.x + 2.5, 12.3, tz);
+        cable(wires, [p, new THREE.Vector3(p.x, p.y + 0.3, p.z + 2.2), new THREE.Vector3(p.x + 1.5, 13.2, p.z + 0.6), new THREE.Vector3(p.x + 2.5, 12.3, tz + 0.1)], 6, new THREE.Vector3(1, 0, 0), sleeve(b), 0.15);
+        add(wires, RB(3.4, 1.3, 0.24, 0.3, 2), M.plastic("#07080a", 0.8), p.x + 2.5, 12.3, tz);
       } else {
-        cable(root, [p, new THREE.Vector3(p.x, p.y + 0.3, p.z + 2.2), new THREE.Vector3(p.x + 1.5, 13.5, p.z + 1.2), new THREE.Vector3(p.x + 2.5, 9.4, zb + 3.5)], 6, new THREE.Vector3(1, 0, 0), sleeve(b), 0.15);
+        cable(wires, [p, new THREE.Vector3(p.x, p.y + 0.3, p.z + 2.2), new THREE.Vector3(p.x + 1.5, 13.5, p.z + 1.2), new THREE.Vector3(p.x + 2.5, 9.4, zb + 3.5)], 6, new THREE.Vector3(1, 0, 0), sleeve(b), 0.15);
         // rubber grommet in the PSU shroud where the cable goes through
-        add(root, RB(3.4, 0.24, 1.6, 0.1, 2), M.plastic("#07080a", 0.8), p.x + 2.5, 10.05, zb + 3.5);
+        add(wires, RB(3.4, 0.24, 1.6, 0.1, 2), M.plastic("#07080a", 0.8), p.x + 2.5, 10.05, zb + 3.5);
       }
     }
   }
   if (b.mb && b.psu) {
     const s24 = new THREE.Vector3(mbX + fx(23.5) + 0.6, mbY + fy(13), zb + 0.9);
-    cable(root, [new THREE.Vector3(5.6, 24, zb), new THREE.Vector3(6.6, 25.5, zb + 2.6), new THREE.Vector3(6.4, s24.y, zb + 2.4), new THREE.Vector3(s24.x + 0.3, s24.y, s24.z)], 12, new THREE.Vector3(0, 1, 0), sleeve(b), 0.19);
+    cable(wires, [new THREE.Vector3(5.6, 24, zb), new THREE.Vector3(6.6, 25.5, zb + 2.6), new THREE.Vector3(6.4, s24.y, zb + 2.4), new THREE.Vector3(s24.x + 0.3, s24.y, s24.z)], 12, new THREE.Vector3(0, 1, 0), sleeve(b), 0.19);
     const eps = new THREE.Vector3(mbX + fx(2.4), mbY + fy(0.9) + 0.6, zb + 0.9);
-    cable(root, [new THREE.Vector3(eps.x - 1, H - 1.2, zb + 0.2), new THREE.Vector3(eps.x - 0.5, H - 1.6, zb + 1.8), new THREE.Vector3(eps.x, eps.y + 0.8, zb + 1.4), eps], 8, new THREE.Vector3(1, 0, 0), sleeve(b), 0.13);
+    cable(wires, [new THREE.Vector3(eps.x - 1, H - 1.2, zb + 0.2), new THREE.Vector3(eps.x - 0.5, H - 1.6, zb + 1.8), new THREE.Vector3(eps.x, eps.y + 0.8, zb + 1.4), eps], 8, new THREE.Vector3(1, 0, 0), sleeve(b), 0.13);
   }
   anchors.psu = new THREE.Vector3(-D / 2 + 13, 6, W / 2);
+  if (b.psu) {
+    // Furnizimi rri i fshehur nën mbulesë dhe duket vetëm kur PC-ja hapet pjesë-pjesë.
+    const psu = powerSupply(b.psu);
+    psu.position.set(-D / 2 + 9.5, 0.8, 0); psu.visible = false;
+    root.add(psu); parts.psu = [psu];
+  }
+  const drive = b.ssd && parts.mb ? m2Drive(b.ssdLabel) : null;
+  if (drive) { drive.position.set(mbX + fx(8.5), mbY + fy(17.2), zb + 0.9); drive.visible = false; root.add(drive); }
   const lightCase = isLight(b.caseColor || "#16171a");
   // Neutral light inside the case (the top panel shades the key light): parts keep their own colours.
   const inside = new THREE.PointLight(0xfff4e8, lightCase ? 6 : 24, 64, 1.6);
@@ -574,7 +628,39 @@ export function assemble(b) {
   }
   root.userData.parts = parts;
   root.userData.anchors = anchors;
+  root.userData.wires = wires;
+  root.userData.open = openPlan({ ...parts, ssd: drive ? [drive] : [] });
   return root;
+}
+
+/* ------------------------------------------------------------------ PC-ja e hapur pjesë-pjesë */
+// Ku shkon qendra e çdo pjese kur PC-ja hapet (cm), kur niset (0–1), si kthehet nga shikuesi (rrotullim x, y) dhe sa zmadhohet.
+const OPEN_AT = {
+  case: { at: [-22, 23.5, -24], delay: 0, turn: [0, -0.42] },
+  gpu: { at: [18, 9.5, 24], delay: 0.04, turn: [-1.2, 0.12] },
+  cooler: { at: [-21, 66, 4], delay: 0.1, turn: [-0.3, 0] },
+  psu: { at: [-20, 5.6, 26], delay: 0.12, turn: [0, 0.22] },
+  ram: { at: [39.5, 47, 14], delay: 0.16, turn: [0, -0.95] },
+  cpu: { at: [5.5, 62.5, 16], delay: 0.2, turn: [-0.12, 0.3], grow: 1.75 },
+  ssd: { at: [39.5, 28, 16], delay: 0.24, turn: [-0.2, 0.28], grow: 1.7 },
+  mb: { at: [18, 41, 0], delay: 0.28 },
+};
+// Etiketa qëndron nën pjesën (cm nën qendrën e saj), që të mos e mbulojë.
+const TAG_AT = { case: 2, mb: -17.8, cpu: -6.4, ram: -9.2, ssd: -3.8, gpu: -9, psu: -7, cooler: -10.5 };
+const OPEN_BOX = { w: 94, h: 88, center: new THREE.Vector3(0, 33.5, 0) };
+function openPlan(parts) {
+  const plan = {};
+  const box = new THREE.Box3(), c = new THREE.Vector3();
+  for (const slot of Object.keys(OPEN_AT)) {
+    const objs = (parts[slot] || []).filter(Boolean);
+    if (!objs.length) continue;
+    box.makeEmpty();
+    objs.forEach((o) => { o.updateWorldMatrix(true, true); box.expandByObject(o); });
+    box.getCenter(c);
+    const { at, delay, turn = [0, 0], grow = 1 } = OPEN_AT[slot];
+    plan[slot] = { objs, base: objs.map((o) => o.position.clone()), quat: objs.map((o) => o.quaternion.clone()), center: c.clone(), off: new THREE.Vector3(...at).sub(c), turn: new THREE.Quaternion().setFromEuler(new THREE.Euler(turn[0], turn[1], 0)), grow, delay };
+  }
+  return plan;
 }
 
 /* ------------------------------------------------------------------ catalogue parts */
@@ -639,7 +725,9 @@ export function createViewer(container, opts = {}) {
   const rim = new THREE.DirectionalLight(0x9db8ff, 2.6); rim.position.set(-70, 60, -60);
   const fill = new THREE.HemisphereLight(0xdfe6ff, 0x10131a, 0.4);
   const kicker = new THREE.DirectionalLight(0xcfdcff, 1.1); kicker.position.set(100, 34, 18);
-  scene.add(key, rim, fill, kicker);
+  // Drita e përparme ndizet vetëm kur PC-ja hapet: pjesët dalin nga kasa dhe duhet të lexohen të gjitha.
+  const table = new THREE.DirectionalLight(0xf2f5ff, 0); table.position.set(-30, 50, 120);
+  scene.add(key, rim, fill, kicker, table);
 
   // glossy floor: a real reflection, faded into the backdrop at the edges
   const mirror = new Reflector(new THREE.CircleGeometry(160, 64), {
@@ -691,7 +779,57 @@ export function createViewer(container, opts = {}) {
   controls.addEventListener("start", () => { tween = null; });
   // Kamera për çdo hap: drejtimi nga pjesa (x = para, y = lart, z = xhami) dhe largësia.
   const FOCUS = { cpu: [0.42, 0.3, 1, 60], mb: [0.3, 0.2, 1, 88], ram: [0.75, 0.3, 1, 58], gpu: [0.34, 0.1, 1, 70], cooler: [0.36, 0.3, 1, 78], ssd: [0.25, 0.26, 1, 54], psu: [0.3, 0.16, 1, 84] };
+  /* Hapja pjesë-pjesë: `open` shkon nga 0 (e montuar) te 1 (e hapur); çdo pjesë niset pak pas tjetrës. */
+  let open = 0, openTween = null;
+  const easeIO = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const partOpen = (delay) => easeIO(Math.min(1, Math.max(0, (open - delay) / 0.7)));
+  const tmp = new THREE.Vector3(), turn = new THREE.Quaternion();
+  function applyOpen() {
+    const u = pc?.userData;
+    if (!u?.open) return;
+    u.wires.visible = open < 0.03;
+    for (const pl of Object.values(u.open)) {
+      const k = partOpen(pl.delay), size = 1 + (pl.grow - 1) * k;
+      tmp.copy(pl.off).multiplyScalar(k);
+      turn.identity().slerp(pl.turn, k);
+      // çdo objekt rrotullohet dhe zmadhohet rreth qendrës së pjesës, pastaj zhvendoset
+      pl.objs.forEach((o, i) => {
+        o.position.copy(pl.base[i]).sub(pl.center).multiplyScalar(size).applyQuaternion(turn).add(pl.center).add(tmp);
+        o.quaternion.copy(turn).multiply(pl.quat[i]);
+        o.scale.setScalar(size);
+      });
+    }
+    table.intensity = 1.35 * open; fill.intensity = 0.4 + 0.55 * open;
+    for (const k of ["psu", "ssd"]) if (u.open[k]) u.open[k].objs[0].visible = open > u.open[k].delay; // brenda PC-së rrinë të fshehura
+  }
+  // Qendra e një pjese në gjendjen e hapur (për etiketat dhe kamerën).
+  const openAnchor = (slot, out = new THREE.Vector3()) => { const pl = pc?.userData.open?.[slot]; return pl ? out.copy(pl.center).addScaledVector(pl.off, partOpen(pl.delay)) : null; };
+  function openCam() {
+    const t = Math.tan((camera.fov * Math.PI) / 360);
+    const d = Math.max(OPEN_BOX.h / (2 * t), OPEN_BOX.w / (2 * t * camera.aspect)) + 14;
+    return new THREE.Vector3(0.1, 0.13, 1).normalize().multiplyScalar(d).add(OPEN_BOX.center);
+  }
+  function setOpen(on, ms = 1500) {
+    const to = on ? 1 : 0;
+    openSlot = null;
+    controls.maxDistance = on || preview ? 400 : 170;
+    controls.minDistance = on ? 24 : 42;
+    const sh = key.shadow.camera, r = on ? 70 : 40;
+    if (sh.right !== r) { Object.assign(sh, { left: -r, right: r, top: r + (on ? 20 : 0), bottom: -r }); sh.updateProjectionMatrix(); }
+    if (reduce || !ms) { open = to; openTween = null; applyOpen(); } else openTween = { from: open, to, start: performance.now(), ms };
+    if (on) flyTo(openCam(), OPEN_BOX.center, ms || 1); else flyTo(homePos(), TARGET, ms || 1);
+  }
+  const OPEN_NEAR = { case: 128, mb: 92, gpu: 82, cooler: 100, psu: 66, ram: 54, cpu: 44, ssd: 52 };
+  let openSlot = null;
+  // Kamera e gjendjes së hapur: e gjithë pamja ose vetëm pjesa e zgjedhur.
+  function openView() {
+    const pl = openSlot && pc?.userData.open?.[openSlot];
+    if (!pl) return [openCam(), OPEN_BOX.center];
+    const t = pl.center.clone().add(pl.off), k = Math.max(1, 1.15 / camera.aspect) * (30 / camera.fov);
+    return [t.clone().add(new THREE.Vector3(0.28, 0.2, 1).normalize().multiplyScalar(OPEN_NEAR[openSlot] * k)), t];
+  }
   function focus(slot) {
+    if (openTween?.to || (open > 0.5 && !openTween)) { openSlot = slot; flyTo(...openView(), 900); return; }
     const a = pc?.userData.anchors?.[slot], f = FOCUS[slot];
     if (!a || !f) { flyTo(homePos(), TARGET); return; }
     const k = Math.max(1, 1.05 / camera.aspect) * 1.25 * (30 / camera.fov); // pjesa në qendër, me kontekst përreth; kuti e ngushtë: pak më larg
@@ -701,7 +839,7 @@ export function createViewer(container, opts = {}) {
   let pulse = null;
   function highlight(slot, ms = 1100) {
     endPulse();
-    const objs = pc?.userData.parts?.[slot];
+    const objs = (api.isOpen && pc?.userData.open?.[slot]?.objs) || pc?.userData.parts?.[slot];
     if (!objs || slot === "case") return;
     const mats = new Set();
     objs.forEach((o) => o.traverse((n) => { const m = n.material; if (n.isMesh && m && m.emissive && m.emissive.getHex() === 0 && !m.transparent) mats.add(m); }));
@@ -752,6 +890,7 @@ export function createViewer(container, opts = {}) {
       if (!m.transparent) m.envMapIntensity = (m.userData.env || 1) * (light ? 0.4 : 0.6); // deep blacks, clear case edges, less glare on white
     });
     scene.add(pc);
+    if (open) applyOpen();
   }
 
   function resize() {
@@ -765,7 +904,12 @@ export function createViewer(container, opts = {}) {
     mirror.getRenderTarget().setSize(Math.max(1, Math.round(w * ms)), Math.max(1, Math.round(h * ms)));
     if (preview) {
       const k = Math.max(1, FIT_ASPECT / camera.aspect);
-      if (k !== fit) { camera.position.sub(controls.target).multiplyScalar(k / fit).add(controls.target); fit = k; controls.update(); }
+      if (k !== fit && !open && !openTween) { camera.position.sub(controls.target).multiplyScalar(k / fit).add(controls.target); fit = k; controls.update(); }
+      else fit = k;
+    }
+    if (openTween?.to || (open && !openTween)) {
+      const [p, t] = openView();
+      if (tween) flyTo(p, t, 700); else { camera.position.copy(p); controls.target.copy(t); controls.update(); }
     }
   }
   const ro = new ResizeObserver(resize);
@@ -778,6 +922,16 @@ export function createViewer(container, opts = {}) {
     controls.update();
     if (composer) composer.render(); else renderer.render(scene, camera);
     if (!frames++ && opts.onFirstFrame) opts.onFirstFrame();
+    if (api.onDraw) api.onDraw();
+  }
+  // Vendi i çdo pjese në ekran (px brenda pamjes), për etiketat HTML.
+  function places() {
+    const w = container.clientWidth, h = container.clientHeight, out = {};
+    for (const slot of Object.keys(pc?.userData.open || {})) {
+      const v = openAnchor(slot); v.y += TAG_AT[slot]; v.project(camera);
+      out[slot] = { x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h, in: v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 };
+    }
+    return out;
   }
   function loop(now) {
     if (!running) return;
@@ -785,6 +939,12 @@ export function createViewer(container, opts = {}) {
     if (preview && now - last < 30) return; // ballina: deri në ~30 kuadro/s mjaftojnë për rrotullimin e ngadaltë
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!reduce) spin.forEach((r) => { r.rotation.z += dt * 9; });
+    if (openTween) {
+      const k = Math.min(1, (now - openTween.start) / openTween.ms);
+      open = openTween.from + (openTween.to - openTween.from) * k;
+      if (k >= 1) openTween = null;
+      applyOpen();
+    }
     if (tween) {
       const k = Math.min(1, (now - tween.start) / tween.ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       const sp = new THREE.Spherical(tween.s0.radius + (tween.s1.radius - tween.s0.radius) * e, tween.s0.phi + (tween.s1.phi - tween.s0.phi) * e, tween.s0.theta + tween.dth * e);
@@ -799,12 +959,14 @@ export function createViewer(container, opts = {}) {
     }
     draw();
   }
-  requestAnimationFrame(loop);
-
-  return {
+  const api = {
+    onDraw: null,
     setBuild,
+    setOpen,
+    places,
+    get isOpen() { return openTween ? openTween.to === 1 : open > 0.5; },
     setAutoRotate(v) { controls.autoRotate = !!v && !reduce; },
-    resetView: () => flyTo(homePos(), TARGET),
+    resetView: () => (api.isOpen ? focus(null) : flyTo(homePos(), TARGET)),
     homeNow: home,
     focus,
     highlight,
@@ -815,4 +977,6 @@ export function createViewer(container, opts = {}) {
     resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } },
     dispose() { running = false; ro.disconnect(); controls.dispose(); if (pc) disposeTree(pc); composer?.dispose?.(); renderer.dispose(); renderer.domElement.remove(); },
   };
+  requestAnimationFrame(loop);
+  return api;
 }
