@@ -2,11 +2,12 @@
 // Faqet statike të produkteve (raporti P02): p/<id>/index.html për çdo produkt të dyqanit, plus sitemap.xml.
 // Çdo faqe është vetë dyqani (index.html) me titullin, përshkrimin, adresën kanonike, të dhënat e strukturuara
 // (pa vlerësime) dhe përmbajtjen e produktit të shkruara në HTML, që motorët e kërkimit ta lexojnë pa JavaScript.
-// Ekzekutimi: node scripts/build-pages.mjs   (sa herë ndryshojnë produktet në js/products.js ose index.html)
+// Ekzekutimi: node scripts/build-pages.mjs   (sa herë ndryshojnë produktet, index.html, CSS ose JS)
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 // Kontrolli i katalogut së pari: pa SKU të përsëritura, çmime negative, foto të prishura apo kategori bosh.
@@ -19,7 +20,12 @@ vm.runInNewContext(readFileSync(root + 'js/products-real.js', 'utf8'), ctx);
 // Grupet dhe nënkategoritë e menysë (për faqet statike të kategorive).
 vm.runInNewContext(readFileSync(root + 'js/categories.js', 'utf8'), ctx);
 const { PRODUCTS, STORE: S, FACETS } = ctx.window;
-const template = readFileSync(root + 'index.html', 'utf8');
+// Çdo skedar CSS/JS merr versionin e përmbajtjes (?v=…), që pas një publikimi askush të mos shohë gjysmën e vjetër nga memoria e shfletuesit.
+// Modeli 3D (pc3d.js) ngarkohet nga builder.js me të njëjtin version; cms-data.js e ndërron CMS-ja vetë, prandaj mbetet pa version.
+const version = (...files) => createHash('sha256').update(files.map((f) => readFileSync(root + f, 'utf8')).join('')).digest('hex').slice(0, 8);
+const source = readFileSync(root + 'index.html', 'utf8');
+const template = source.replace(/(href|src)="((?:css|js)\/[\w.-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"/g, (m, attr, f) => (f === 'js/cms-data.js' ? m : `${attr}="${f}?v=${f === 'js/builder.js' ? version(f, 'js/pc3d.js') : version(f)}"`));
+if (template !== source) writeFileSync(root + 'index.html', template);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmt = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: S.currency }).format(n);

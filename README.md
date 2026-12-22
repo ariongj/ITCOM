@@ -176,7 +176,7 @@ Without a backend, an order placed by a visitor stays in that visitor's browser.
 
 ```bash
 cd cms && npm ci && npm run site   # → admin/index.html, cms-assets/, fonts/
-node scripts/build-pages.mjs       # product + category pages + sitemap (after changing index.html or products)
+node scripts/build-pages.mjs       # product + category pages + sitemap (after changing index.html, CSS, JS or products; also stamps ?v= versions)
 ```
 
 Deep links such as `/ITCOM/admin/narudzbe` work through `404.html`, which reopens the CMS on that screen. Bump `DB_VERSION` in `cms/src/data/seed.ts` when the seed changes (browsers then reload the demo data).
@@ -246,7 +246,7 @@ Photos on a white or transparent background look best. If an image is missing, t
 | Filters shown per category | `js/products.js` (`FACETS`) |
 | Currency, VAT, delivery fees, instalments, payment methods, phone | `window.STORE` in `js/products.js` (payment methods also in CMS → Cilësimet) |
 | Hero slides and promo tiles | CMS → Online Store → Slides, or `SLIDES` / `renderHero()` in `js/app.js` |
-| Static product + category pages + sitemap | `node scripts/build-pages.mjs` (after product or `index.html` changes; runs the catalogue check first) |
+| Static product + category pages + sitemap | `node scripts/build-pages.mjs` (after product, `index.html`, CSS or JS changes; it stamps each file with a content version so a deploy is never half cached; runs the catalogue check first) |
 | Catalogue check | `node scripts/check-catalog.mjs` |
 | Smaller photo versions (480/720 px) | `python3 scripts/build-thumbs.py` |
 | Presentation version on/off | CMS → Publikimi → **Gati për lansim** (default: `demo` in `window.STORE`) |

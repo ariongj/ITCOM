@@ -788,6 +788,7 @@ export function createViewer(container, opts = {}) {
     const u = pc?.userData;
     if (!u?.open) return;
     u.wires.visible = open < 0.03;
+    if (ao) ao.enabled = open < 0.03; // hijet e buta AO lënë një katror të zi në dysheme kur pjesët janë larg njëra-tjetrës
     for (const pl of Object.values(u.open)) {
       const k = partOpen(pl.delay), size = 1 + (pl.grow - 1) * k;
       tmp.copy(pl.off).multiplyScalar(k);

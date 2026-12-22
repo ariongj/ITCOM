@@ -29,6 +29,7 @@
 
   // Where pc3d.js lives: next to this file, or in js/ when this script is bundled inline.
   const BASE = document.currentScript && document.currentScript.src ? new URL(".", document.currentScript.src).href : new URL("js/", location.href).href;
+  const VER = document.currentScript?.src ? new URL(document.currentScript.src).search : ""; // i njëjti version për modelin 3D (scripts/build-pages.mjs)
   const spec = (id) => (id ? SPECS[id] : null);
   const options = (slot) => Object.keys(SPECS).filter((id) => SPECS[id].slot === slot && byId[id]);
   const draft = A.saved.get("builder", null);
@@ -321,7 +322,7 @@
     if (loading) return loading;
     $("#bLoading").innerHTML = posterFigure("Duke ngarkuar modelin 3D…", "is-loading") || "Duke ngarkuar modelin 3D…";
     $("#bLoading").hidden = false;
-    loading = import(BASE + "pc3d.js").then((mod) => {
+    loading = import(BASE + "pc3d.js" + VER).then((mod) => {
       viewer = mod.createViewer($("#bCanvas"));
       viewer.setBuild(scene());
       viewer.setAutoRotate($("#bSpin").getAttribute("aria-pressed") === "true");
@@ -493,7 +494,7 @@
       if (started || !webgl) return;
       started = true;
       if (visible) stage.classList.add("is-loading");
-      import(BASE + "pc3d.js").then((mod) => {
+      import(BASE + "pc3d.js" + VER).then((mod) => {
         pv = mod.createViewer($("#bpCanvas"), { preview: true, onFirstFrame: () => { stage.classList.remove("is-loading"); stage.classList.add("is-live"); inside.refresh(); autoOpen(); } });
         pv.setBuild(sceneOf(cur));
         pv.setAutoRotate(true);
