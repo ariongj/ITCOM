@@ -131,6 +131,29 @@ const flows = {
     ok('"Shiko shportën" hap shportën', await k.evaluate(() => document.querySelector('#cart').classList.contains('open') && document.querySelector('#builder').hidden && !document.querySelector('main').inert), await seen());
     ok('konfiguruesi · gabime', !p.errs.length && !q.errs.length && !k.errs.length, [...p.errs, ...q.errs, ...k.errs]);
   },
+  async levizja() {
+    // js/motion.js me animacione të ndezura: asgjë e fshehur në ekran, faqet ndërrohen, shporta numëron, "reduced motion" e fik.
+    const live = async (path, o = {}) => { const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...o }); const q = await c.newPage(); q.errs = []; q.on('pageerror', (e) => q.errs.push(e.message)); await q.goto(B + path, { waitUntil: 'load' }); await q.waitForTimeout(700); return q; };
+    const p = await live('');
+    const hidden = () => p.evaluate(() => [...document.querySelectorAll('.rv')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight * .9; }).length);
+    ok('lëvizja: asgjë e fshehur në ekranin e parë, poshtë presin', (await hidden()) === 0 && (await p.locator('.rv').count()) > 10);
+    await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 300) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 50)); } });
+    await p.waitForTimeout(900);
+    ok('lëvizja: pas rrëshqitjes çdo gjë shihet', (await p.evaluate(() => [...document.querySelectorAll('.rv')].filter((e) => e.getBoundingClientRect().width).length)) === 0);
+    await p.evaluate(() => document.querySelector('#hotSec').scrollIntoView({ behavior: 'instant' })); await p.waitForTimeout(300);
+    await p.click('#hotDeals .dcard__media'); await p.waitForSelector('#viewProduct:not([hidden]) .pp__buy .btn'); await p.waitForTimeout(800);
+    ok('lëvizja: produkti hapet nga maja dhe kalimi pastrohet', await p.evaluate(() => scrollY === 0 && !document.documentElement.classList.contains('is-turning') && document.querySelector('.pp__main img').style.viewTransitionName === ''));
+    await p.click('.pp__buy .btn'); await p.waitForTimeout(1200);
+    ok('lëvizja: fotoja arrin te shporta dhe shuma është e saktë', (await p.locator('.fly').count()) === 0 && (await p.textContent('#cartTotalMini')) === (await p.evaluate(() => ITCOM.fmt(PRODUCTS.find((x) => location.pathname.includes(`/p/${x.id}/`)).price))));
+    await p.evaluate(() => { for (const h of ['#/kategorite', '#/servisi', '#/ofertat', '#/kategoria/kartela-grafike']) location.hash = h; }); await p.waitForTimeout(900);
+    ok('lëvizja: ndërrime të shpejta ndalen te faqja e fundit', (await p.textContent('#resultsTitle')) === 'Kartela grafike' && await p.isVisible('#viewCatalog'));
+    await p.selectOption('#sort', 'price-asc'); await p.waitForTimeout(700); ok('lëvizja: renditja lë çdo kartë në vend', (await hidden()) === 0 && await p.evaluate(() => [...document.querySelectorAll('#grid .pcard')].every((x) => getComputedStyle(x).opacity === '1' || x.classList.contains('rv'))));
+    ok('lëvizja: pa gabime', !p.errs.length, p.errs);
+    const still = await live('', { reducedMotion: 'reduce' });
+    ok('"reduced motion": asgjë nuk fshihet dhe nuk lëviz', await still.evaluate(() => !document.querySelector('.rv') && !document.getAnimations().length));
+    const q = await open('#/kategoria/kasa'); await q.click('#grid .btn--quote'); await q.waitForSelector('dialog[open]');
+    ok('Kërko ofertë në kartë hap formularin, jo produktin', q.url().endsWith('#/kategoria/kasa'));
+  },
   async shfletimi() {
     // Kategoritë me foto, "Eksploro" i përzier, kërkimi pa rezultat, filtrat pa vlera zero, shporta dhe servisi.
     const loaded = (sel) => p.evaluate(async (q) => { const l = [...document.querySelectorAll(q)]; l.forEach((i) => { i.loading = 'eager'; }); await Promise.all(l.map((i) => i.decode().catch(() => 0))); return [l.length, l.filter((i) => !i.naturalWidth).length]; }, sel);

@@ -33,11 +33,13 @@
   const pathProduct = () => { const m = location.pathname.slice(BASE.length).match(/^p\/([^/]+)\/?$/); return m ? decodeURIComponent(m[1]) : null; };
   // Navigimi mes pamjeve (ballina, katalogu, produkti, shporta, porosia) bëhet me hash, që Back të punojë.
   // Navigim brenda dyqanit: adresat #/… në rrënjë, faqet e produkteve me adresën e tyre (pa ringarkim).
+  const Motion = window.ITCOM?.motion; // js/motion.js; mungon ose pushon pa e prishur dyqanin
+  const turnPage = (render, back) => (Motion ? Motion.page(render, back) : render());
   const go = (target) => {
     const next = target.startsWith("#") ? BASE + target : target;
     if (next === location.pathname + location.hash) route();
     else if (target.startsWith("#") && location.pathname === BASE) location.hash = target;
-    else { history.pushState(null, "", next); route(); $("#main").focus({ preventScroll: true }); }
+    else { history.pushState(null, "", next); turnPage(() => { route(); $("#main").focus({ preventScroll: true }); }); }
   };
   const announce = (text) => { const el = document.getElementById("announce"); if (el) { el.textContent = ""; setTimeout(() => { el.textContent = text; }, 30); } };
 
@@ -636,7 +638,7 @@
   const browseHTML = (skip) => `<section class="browse"><div class="home-sec__head"><h2 class="home-sec__title">Shfleto sipas kategorisë</h2><a class="home-sec__link" href="#/kategorite">Të gjitha</a></div><ul class="ctiles">${topCats(8).map(catTile).join("")}</ul></section>${dealsRow("Në ofertë tani", skip)}`;
 
   function renderResults() {
-    const grid = $("#grid");
+    const grid = $("#grid"), settle = view === "catalog" ? Motion?.before(grid) : null;
     try {
       const byRelevance = (a, b) => searchScore(b, state.q) - searchScore(a, state.q) || SORTS.featured(a, b);
       const list = PRODUCTS.filter((p) => matches(p)).sort(state.q && state.sort === "featured" ? byRelevance : SORTS[state.sort]);
@@ -695,6 +697,7 @@
         : list.length > state.per ? `<p class="muted">Të gjitha produktet u shfaqën (${list.length}).</p>` : "";
       $("#sort").value = state.sort;
       $("#applyFilters").textContent = `Shfaq ${plural(list.length, "rezultat", "rezultate")}`;
+      settle?.();
     } catch (err) {
       console.error(err);
       grid.innerHTML = "";
@@ -790,7 +793,9 @@
   }
 
   function goSlide(i) {
-    slide = (i + SLIDES.length) % SLIDES.length;
+    const next = (i + SLIDES.length) % SLIDES.length;
+    if (next !== slide) $("#slider").classList.add("has-moved"); // slajdi i parë shfaqet menjëherë, të tjerët hyjnë me radhë
+    slide = next;
     // Kalim i butë me zbehje dhe zhvendosje të lehtë; slajdet janë në të njëjtën qelizë, pa kërcim lartësie.
     $$("#slides .slide").forEach((el, j) => { el.classList.toggle("is-active", j === slide); el.inert = j !== slide; });
     $$("#dots button").forEach((b, j) => b.setAttribute("aria-selected", j === slide));
@@ -820,6 +825,7 @@
     const b = $("#slidePause");
     b.hidden = SLIDES.length < 2 || reducedMotion();
     b.setAttribute("aria-pressed", slidePaused);
+    $("#slider").classList.toggle("is-still", slidePaused);
     b.setAttribute("aria-label", slidePaused ? "Vazhdo rrotullimin e banerëve" : "Ndalo rrotullimin e banerëve");
     b.innerHTML = lucide(slidePaused ? "play" : "pause");
   }
@@ -938,7 +944,7 @@
     if (reset) explore.shown = exploreStep();
     $("#exploreTabs").innerHTML = EXPLORE_TABS.map(([k, label]) => `<button type="button" class="explore-tab" data-explore="${k}" aria-pressed="${explore.tab === k}">${label}</button>`).join("");
     const list = exploreList();
-    const grid = $("#explore");
+    const grid = $("#explore"), settle = Motion?.before(grid);
     const have = grid.children.length;
     const show = list.slice(0, explore.shown);
     // Shtojmë vetëm kartat e reja: faqja mbetet ku ishte dhe fokusi nuk humbet.
@@ -950,6 +956,7 @@
     more.disabled = false;
     more.textContent = "Shiko më shumë produkte";
     $("#exploreCount").textContent = done ? (list.length > exploreStep() ? `Të gjitha produktet u shfaqën (${list.length}).` : plural(list.length, "produkt", "produkte")) : `${show.length} nga ${list.length} produkte`;
+    settle?.();
   }
 
   function renderStrip() {
@@ -1092,6 +1099,7 @@
     const next = Math.min(p.stock - (cartQty(id) - cur), cur + qty);
     if (next === cur) { toast(`Në stok kemi vetëm ${p.stock} copë nga ky produkt`); return false; }
     if (line) line.qty = next; else cart.push({ id, qty: next });
+    if (!quiet) Motion?.fly(id);
     saveCart();
     renderCart();
     refreshCards();
@@ -1230,7 +1238,9 @@
     const count = $("#cartCount");
     count.textContent = t.items;
     count.hidden = !t.items;
-    $("#cartTotalMini").textContent = fmt(t.subtotal);
+    const sum = $("#cartTotalMini");
+    if (Motion) Motion.count(sum, t.subtotal, fmt); else sum.textContent = fmt(t.subtotal);
+    const settle = Motion?.before($("#cartList"));
 
     const left = S.freeShippingFrom - t.subtotal;
     $("#shipMeter").innerHTML = (left > 0 ? `Shto edhe <b>${fmt(left)}</b> për dërgesë falas` : "<strong>Dërgesa jote është falas</strong>") +
@@ -1255,7 +1265,8 @@
       </li>`;
     }).join("");
     $("#cartTotals").innerHTML = totalsHTML(t);
-    if (view === "cart") renderCartPage();
+    settle?.();
+    if (view === "cart") { const move = Motion?.before($(".cline-list")); renderCartPage(); const now = $(".cline-list"); if (now) move?.(now); }
     else if (view === "checkout" && !cart.length) go("#/shporta");
   }
 
@@ -1418,19 +1429,24 @@
   // Ndryshimet e adresës (para/prapa, #…): një herë për çdo adresë, edhe kur shfletuesi njofton dy herë.
   const onNav = () => {
     if (location.pathname + location.hash === routed) return;
+    const h = location.hash, page = !h || h.startsWith("#/"); // #info-… dhe #builder hapen mbi faqen që shihet
+    routed = location.pathname + h; // vizatimi mund të fillojë një kuadër më vonë: adresa trajtohet vetëm një herë
     const back = fromHistory && catMemory && location.pathname === BASE && location.hash === catMemory.key;
-    if (back) state.page = Math.max(state.page, catMemory.page || 1);
-    route();
-    $("#main").focus({ preventScroll: true });
-    if (back && view === "catalog") {
-      renderResults();
-      // Kthim i menjëhershëm te pozicioni i ruajtur (pa animacionin e scroll-it të butë të faqes).
-      const y = catMemory.y;
-      const root = document.documentElement;
-      root.style.scrollBehavior = "auto";
-      window.scrollTo(0, y);
-      requestAnimationFrame(() => { window.scrollTo(0, y); root.style.scrollBehavior = ""; });
-    }
+    const draw = () => {
+      if (back) state.page = Math.max(state.page, catMemory.page || 1);
+      route();
+      $("#main").focus({ preventScroll: true });
+      if (back && view === "catalog") {
+        renderResults();
+        // Kthim i menjëhershëm te pozicioni i ruajtur (pa animacionin e scroll-it të butë të faqes).
+        const y = catMemory.y;
+        const root = document.documentElement;
+        root.style.scrollBehavior = "auto";
+        window.scrollTo(0, y);
+        requestAnimationFrame(() => { window.scrollTo(0, y); root.style.scrollBehavior = ""; });
+      }
+    };
+    if (page) turnPage(draw, fromHistory); else draw();
   };
   window.addEventListener("hashchange", onNav);
   window.addEventListener("popstate", () => { fromHistory = true; try { onNav(); } finally { fromHistory = false; } });
@@ -2141,7 +2157,7 @@
 
   /* ================================================================ lista e dëshirave */
   function toggleWish(id) {
-    if (wish.has(id)) wish.delete(id); else wish.add(id);
+    if (wish.has(id)) wish.delete(id); else { wish.add(id); $$(`[data-wish="${id}"] .icon`).forEach((i) => Motion?.pop(i)); }
     saved.set("wish", [...wish]);
     renderWishCount();
     $$(`[data-wish="${id}"]`).forEach((b) => {
@@ -3022,7 +3038,7 @@
       state.page = 1; render(); $(`[data-tile="${CSS.escape(v)}"]`)?.focus(); return;
     }
     const m = e.target.closest("[data-view-mode]");
-    if (m) { viewPref = m.dataset.viewMode; saved.set("viewMode", viewPref); renderQuick(); announce(viewPref === "list" ? "Pamja listë" : "Pamja rrjetë"); return; }
+    if (m) { const settle = Motion?.before($("#grid")); viewPref = m.dataset.viewMode; saved.set("viewMode", viewPref); renderQuick(); settle?.(); announce(viewPref === "list" ? "Pamja listë" : "Pamja rrjetë"); return; }
     if (e.target.closest("[data-recent-clear]")) { recent = []; saved.set("recent", recent); $$(".recent").forEach((x) => { x.hidden = true; }); }
   });
 
@@ -3149,7 +3165,7 @@
   slider.addEventListener("mouseleave", () => { hoverHold = false; slider.classList.remove("is-paused"); });
   slider.addEventListener("focusin", () => { focusHold = true; });
   slider.addEventListener("focusout", (e) => { if (!slider.contains(e.relatedTarget)) focusHold = false; });
-  if ("IntersectionObserver" in window) new IntersectionObserver((es) => { slideSeen = es[es.length - 1].isIntersecting; }).observe(slider);
+  if ("IntersectionObserver" in window) new IntersectionObserver((es) => { slideSeen = es[es.length - 1].isIntersecting; slider.classList.toggle("is-off", !slideSeen); }).observe(slider);
   requestAnimationFrame(slideTick);
   // Shiriti i kategorive
   const strip = $("#catStrip");
