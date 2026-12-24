@@ -110,16 +110,23 @@ window.CATEGORY_GROUPS = [
   },
 ];
 
-/* Shiriti "Gjej kategorinë tënde" (f. 08): hyrje të shpejta, të renditura sipas kërkesës. */
+/* Fotoja që e përfaqëson një kategori (kodi i produktit). Nëse produkti hiqet nga dyqani, merret vetë produkti i parë i kategorisë. */
+window.CATEGORY_FACES = {
+  "Laptopë": "lp-sl7", "PC gaming": "", "Procesorë": "cp-9800x3d", "Kartela grafike": "cp-4070sfe", "Monitorë": "aoc-q27g4zd-27",
+  "Memorie RAM": "crucial-pro-overcl", "Kasa": "cooler-master-elit", "SSD": "adata-ultimate-su6", "Furnizues rryme": "msi-mag-a750gl-pci", "Maus": "logitech-mx-master", "Tastiera": "hyperx-alloy-core",
+  "Kufje": "hyperx-cloud-iii", "Kamera sigurie": "tp-link-tapo-tc70", "Kabllo": "apple-usb-c-to-lig",
+};
+
+/* Shiriti "Gjej kategorinë tënde" (f. 08): hyrje të shpejta, të renditura sipas kërkesës. `face`: kategoria që jep foton. */
 window.CATEGORY_STRIP = [
-  { name: "Laptopë", icon: "laptop", href: "#/kategoria/laptope" },
-  { name: "Kompjuterë", icon: "pc-case", href: "#/kategoria/pc-gaming" },
-  { name: "Monitorë", icon: "monitor", href: "#/kategoria/monitore-imazh" },
-  { name: "Komponentë PC", icon: "cpu", href: "#/kategoria/komponente-pc" },
-  { name: "Maus & tastiera", icon: "keyboard", href: "#/kategoria/periferike-gaming" },
-  { name: "Audio & video", icon: "headphones", href: "#/kategoria/audio-video" },
-  { name: "Rrjet & ruajtje", icon: "network", href: "#/kategoria/rrjet-ruajtje" },
-  { name: "Printim", icon: "printer", href: "#/kategoria/printim-zyre" },
-  { name: "Telefona & tabletë", icon: "tablet-smartphone", href: "#/kategoria/telefona-tablete" },
-  { name: "Aksesorë", icon: "cable", href: "#/kategoria/aksesore-energji" },
+  { name: "Laptopë", face: "Laptopë", icon: "laptop", href: "#/kategoria/laptope" },
+  { name: "Kompjuterë", face: "PC gaming", icon: "pc-case", href: "#/kategoria/pc-gaming" },
+  { name: "Monitorë", face: "Monitorë", icon: "monitor", href: "#/kategoria/monitore-imazh" },
+  { name: "Komponentë PC", face: "Kartela grafike", icon: "cpu", href: "#/kategoria/komponente-pc" },
+  { name: "Maus & tastiera", face: "Maus", icon: "keyboard", href: "#/kategoria/periferike-gaming" },
+  { name: "Audio & video", face: "Kufje", icon: "headphones", href: "#/kategoria/audio-video" },
+  { name: "Rrjet & ruajtje", face: "Routerë", icon: "network", href: "#/kategoria/rrjet-ruajtje" },
+  { name: "Printim", face: "Multifunksionale", icon: "printer", href: "#/kategoria/printim-zyre" },
+  { name: "Telefona & tabletë", face: "Tabletë", icon: "tablet-smartphone", href: "#/kategoria/telefona-tablete" },
+  { name: "Aksesorë", face: "Kabllo", icon: "cable", href: "#/kategoria/aksesore-energji" },
 ];

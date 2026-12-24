@@ -50,7 +50,7 @@ function page(p) {
   const title = `${p.name} · ITCOM`;
   const quote = !!p.quote || !(p.price > 0);
   const desc = quote
-    ? `${p.name}: ${short}. Kërkoni ofertë nga ITCOM për çmimin dhe afatin e dorëzimit.`
+    ? `${p.name}: ${short}. Kërko ofertë nga ITCOM për çmimin dhe afatin e dorëzimit.`
     : `${p.name}: ${short}. ${fmt(p.price)} me TVSH, garanci 24 muaj, dërgesë në gjithë Kosovën.`;
   const ld = {
     '@context': 'https://schema.org',

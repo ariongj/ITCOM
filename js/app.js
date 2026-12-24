@@ -129,6 +129,14 @@
   const brandMark = (name) => `<span class="bmark ${LOGOS[name] ? "" : "bmark--text"}">${logoSvg(name)}<span>${esc(name)}</span></span>`;
 
 
+  // Fotoja e një kategorie: produkti i zgjedhur te CATEGORY_FACES, ndryshe i pari me sfond të bardhë.
+  const faceOf = (cat) => {
+    const list = PRODUCTS.filter((p) => p.cat === cat), want = (window.CATEGORY_FACES || {})[cat];
+    return (want && list.find((p) => p.id.startsWith(want))) || list.find((p) => !/\/dark\//.test(imgSrc(p))) || list[0];
+  };
+  const catPic = (cat) => { const p = faceOf(cat); return p ? `<span class="media" aria-hidden="true"><img src="${esc(imgSrc(p))}" ${imgAttrs(imgSrc(p), "thumb")} alt="" data-pid="${p.id}" loading="lazy" decoding="async" /></span>` : ""; };
+  const catTile = (x) => `<li><a class="ctile" href="${subHref(x)}">${catPic(x.cat)}<span><b>${esc(x.name)}</b><small>${plural(x.count, "produkt", "produkte")}</small></span></a></li>`;
+
   // Produkt pa çmim të ITCOM ende (paketa me foto reale): shitet me ofertë, jo nga shporta.
   const isQuote = (p) => !!p.quote || !(p.price > 0);
   const stockLabel = (p) => {
@@ -150,6 +158,7 @@
   function keySpecs(p) {
     return (FACETS[p.cat] || [])
       .filter((f) => p.attrs[f.key] !== undefined && !["Pa Wi‑Fi", "Jo"].includes(p.attrs[f.key]) && !(p.cat === "Laptopë" && f.key === "type"))
+      .filter((f) => p.cat !== "Laptopë" || f.key !== "gpu" || (p.attrs.gpu !== "E integruar" && !String(p.attrs.cpu || "").includes(p.attrs.gpu))) // në kartë vetëm kur thotë diçka
       .map((f) => (f.key === "usbc" ? "USB‑C" : f.key === "poe" ? "PoE" : f.fmt ? f.fmt(p.attrs[f.key]) : p.attrs[f.key]))
       .slice(0, 4);
   }
@@ -246,7 +255,7 @@
     return total;
   }
   const textMatch = (p, q) => searchScore(p, q) > 0;
-  // "A keni parasysh …?": fjala më e afërt nga markat, kategoritë dhe emrat e produkteve.
+  // "A ke parasysh …?": fjala më e afërt nga markat, kategoritë dhe emrat e produkteve.
   function didYouMean(q) {
     const out = tokens(q).map((t) => {
       if (/^\d+$/.test(t) || VOCAB.includes(t) || SYN[t]) return t;
@@ -399,8 +408,8 @@
     const groups = [];
 
     if (state.cat === "All") {
-      const items = CATS.map((c) => ({ fk: "cat:" + c.id, label: c.id, count: PRODUCTS.filter((p) => p.cat === c.id && matches(p, "cat")).length, checked: false }));
-      groups.push(facetGroup("cat", "Kategoria", checkList("cat", items, 10)));
+      const items = CATS.map((c) => ({ fk: "cat:" + c.id, label: c.id, count: PRODUCTS.filter((p) => p.cat === c.id && matches(p, "cat")).length, checked: false })).filter((x) => x.count);
+      if (items.length) groups.push(facetGroup("cat", "Kategoria", checkList("cat", items, 10)));
     }
 
     const max = catMax(state.cat);
@@ -424,9 +433,10 @@
       <div class="presets">${presets}</div>`, priceActive() ? 1 : 0));
 
     const brands = [...new Set(pool.map((p) => p.brand))].sort((a, b) => a.localeCompare(b));
-    const brandItems = brands.map((b) => ({ fk: "brand:" + b, label: b, html: brandMark(b), count: PRODUCTS.filter((p) => p.brand === b && matches(p, "brand")).length, checked: state.brands.has(b) }));
+    const brandItems = brands.map((b) => ({ fk: "brand:" + b, label: b, html: brandMark(b), count: PRODUCTS.filter((p) => p.brand === b && matches(p, "brand")).length, checked: state.brands.has(b) })).filter((x) => x.count || x.checked);
+    if (brandItems.length)
     groups.push(facetGroup("brand", "Brendi",
-      (brands.length > 8 ? `<input type="search" class="facet__search" data-bsearch placeholder="Kërko ndër ${brands.length} marka" aria-label="Kërko markat" />` : "") + checkList("brand", brandItems, 8),
+      (brandItems.length > 8 ? `<input type="search" class="facet__search" data-bsearch placeholder="Kërko ndër ${brandItems.length} marka" aria-label="Kërko markat" />` : "") + checkList("brand", brandItems, 8),
       state.brands.size));
 
     if (state.cat !== "All") {
@@ -505,7 +515,7 @@
   const cardOn = () => !!S.payments?.card;
   const cardBlock = () => !cardOn() && !DEMO ? "" : `<div class="paycard">
       <span class="paycard__label">Pagesë me kartë</span>
-      <div class="paycard__row">${CARD_LOGOS}<p>${cardOn() ? "Visa dhe Mastercard pranohen. Mënyrën e pagesës e zgjidhni në porosi." : "Visa dhe Mastercard. Aktivizohet me lidhjen e bankës."}</p></div>
+      <div class="paycard__row">${CARD_LOGOS}<p>${cardOn() ? "Visa dhe Mastercard pranohen. Mënyrën e pagesës e zgjidh në porosi." : "Visa dhe Mastercard. Aktivizohet me lidhjen e bankës."}</p></div>
     </div>`;
   // Kësti mujor në kartë: vetëm për produkte me çmim nga 200 € e lart.
   const INST_FROM = 200;
@@ -554,6 +564,9 @@
       const on = x.cat && x.cat === state.cat;
       return `<a href="${subHref(x)}" class="subnav__item ${x.count ? "" : "is-empty"}" ${on ? 'aria-current="page"' : ""}>${esc(x.name)}${x.count ? ` <small>${x.count}</small>` : ""}</a>`;
     }).join("");
+    // Në telefon rreshti rrëshqet: kategoria e hapur vjen në pamje.
+    const cur = nav.querySelector('[aria-current="page"]');
+    if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - 16;
   }
   // Faqja e koleksionit: hyrje me foto, pastaj produktet, pastaj shpjegimi i përzgjedhjes dhe ndihma.
   function renderColBlocks() {
@@ -589,7 +602,8 @@
     $("#quick").innerHTML = QUICK.map(([k, label, test]) => {
       const n = PRODUCTS.filter((p) => matches(p, k) && test(p)).length;
       const on = !!state[k];
-      return `<button type="button" class="quick__btn" data-quick="${k}" aria-pressed="${on}" ${!n && !on ? "disabled" : ""}>${esc(label)} <small>${n}</small></button>`;
+      if (!n && !on) return ""; // asnjë produkt: butoni nuk do të bënte gjë
+      return `<button type="button" class="quick__btn" data-quick="${k}" aria-pressed="${on}">${esc(label)} <small>${n}</small></button>`;
     }).join("");
     $$("[data-view-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewMode === viewModeNow())));
     $("#grid").classList.toggle("pgrid--list", viewModeNow() === "list");
@@ -616,6 +630,11 @@
     return `<section class="recent" aria-labelledby="${tid}"><div class="recent__head"><h2 id="${tid}">${lucide("history")}Shikuar së fundi</h2><button type="button" class="link-btn" data-recent-clear>Pastro listën</button></div><ul>${list.map(recentChip).join("")}</ul></section>`;
   }
 
+  // Kategoritë me më shumë produkte dhe ofertat aktive: për kërkimin pa rezultat dhe shportën bosh.
+  const topCats = (n) => GROUPS.flatMap((g) => g.subs).filter((x) => x.count && x.cat).sort((a, b) => b.count - a.count).slice(0, n);
+  const dealsRow = (title, skip = []) => { const l = hotDeals().filter((p) => !skip.includes(p.id)).slice(0, 4); return l.length > 1 ? `<section class="more-deals"><div class="home-sec__head"><h2 class="home-sec__title">${title}</h2><a class="home-sec__link" href="#/ofertat">Të gjitha</a></div><div class="pgrid">${l.map((p) => card(p)).join("")}</div></section>` : ""; };
+  const browseHTML = (skip) => `<section class="browse"><div class="home-sec__head"><h2 class="home-sec__title">Shfleto sipas kategorisë</h2><a class="home-sec__link" href="#/kategorite">Të gjitha</a></div><ul class="ctiles">${topCats(8).map(catTile).join("")}</ul></section>${dealsRow("Në ofertë tani", skip)}`;
+
   function renderResults() {
     const grid = $("#grid");
     try {
@@ -632,9 +651,15 @@
       renderTiles();
       $("#recentSec").innerHTML = recentHTML();
       $("#empty").hidden = list.length > 0;
+      // Kërkim pa asnjë rezultat (jo nga filtrat): në vend të filtrave bosh, rrugë për të vazhduar.
+      const dead = !list.length && !!state.q && activeFilters().length === 1;
+      $("#viewCatalog").classList.toggle("is-dead", dead);
+      $("#emptyMore").innerHTML = dead ? browseHTML() : "";
+      $("#emptyText").textContent = dead ? "Provo një fjalë më të shkurtër, markën ose modelin." : "Pastro filtrat ose ndrysho termin e kërkimit.";
+      $("#emptyReset").textContent = dead ? "Shiko të gjitha produktet" : "Pastro filtrat";
       const dym = !list.length && state.q ? didYouMean(state.q) : "";
       const hint = $("#emptyHint");
-      if (hint) hint.innerHTML = dym ?`A keni parasysh <button type="button" class="link-btn" data-dym="${esc(dym)}">“${esc(dym)}”</button>?` : "";
+      if (hint) hint.innerHTML = dym ?`A ke parasysh <button type="button" class="link-btn" data-dym="${esc(dym)}">“${esc(dym)}”</button>?` : "";
 
       const title = state.col ? state.col.title : state.grp ? state.grp.name : state.q ? `Rezultatet për “${state.q}”` : state.onSale && state.cat === "All" ? "Ofertat" : state.cat === "All" ? "Të gjitha produktet" : state.cat;
       $("#resultsDesc").hidden = true;
@@ -902,6 +927,11 @@
     let list = PRODUCTS.filter((p) => !cats || cats.has(p.cat)).sort(SORTS.featured);
     const noHot = list.filter((p) => !HOT.includes(p));
     if (noHot.length >= exploreStep()) list = noHot;
+    // "Të gjitha": nga një produkt për kategori me radhë (së pari ata me çmim), jo vetëm laptopë.
+    if (!cats) {
+      const turn = new Map(), rank = new Map(list.map((p) => { const k = `${isQuote(p)}${p.cat}`, n = turn.get(k) || 0; turn.set(k, n + 1); return [p, n]; }));
+      list = [...list].sort((a, b) => isQuote(a) - isQuote(b) || rank.get(a) - rank.get(b)); // renditja është e qëndrueshme: brenda radhës mbetet rendi i dyqanit
+    }
     return list;
   }
   function renderExplore(reset = false) {
@@ -930,8 +960,9 @@
       return g ? g.count : subBySlug(slug)?.x.count || 0;
     };
     $("#catStrip").innerHTML = items.map((it) => {
-      const n = countOf(it.href);
-      return `<li><a class="cat-card" href="${esc(it.href)}">${lucide(it.icon || "layers")}<b>${esc(it.name)}</b><small>${n ? plural(n, "produkt", "produkte") : "Me kërkesë"}</small></a></li>`;
+      const n = countOf(it.href), slug = it.href.replace("#/kategoria/", "");
+      const cat = it.face || subBySlug(slug)?.x.cat || groupBySlug(slug)?.cats[0];
+      return `<li><a class="cat-card" href="${esc(it.href)}">${(n && catPic(cat)) || `<span class="media">${lucide(it.icon || "layers")}</span>`}<b>${esc(it.name)}</b><small>${n ? plural(n, "produkt", "produkte") : "Me kërkesë"}</small></a></li>`;
     }).join("");
     $("#stripPrev").innerHTML = lucide("chevron-left");
     $("#stripNext").innerHTML = lucide("chevron-right");
@@ -1016,20 +1047,27 @@
     chars.forEach((c, i) => { if (on[i] && !open) { out += "<mark>"; open = true; } if (!on[i] && open) { out += "</mark>"; open = false; } out += esc(c); });
     return out + (open ? "</mark>" : "");
   }
+  const sgItem = (p, q) => `<button type="button" class="sg-item" role="option" data-open="${p.id}">${media(p, "", false, "thumb")}<span><b>${q ? highlight(p.name, q) : esc(p.name)}</b><small>${esc(p.cat)} · ${stockLabel(p).replace(/<[^>]+>/g, "")}</small></span>${isQuote(p) ? `<span class="price price--quote">Me kërkesë</span>` : `<span class="price ${p.old ? "price--sale" : ""}">${fmt(p.price)}</span>`}</button>`;
   function renderSuggest() {
     const q = $("#search").value.trim();
     const box = $("#suggest");
     sgActive = -1;
-    if (!q) { box.hidden = true; return; }
+    if (!q) {
+      const seen = recent.map((id) => byId[id]).filter((p) => p && PRODUCTS.includes(p)).slice(0, 4), deals = hotDeals().slice(0, 4), list = seen.length ? seen : deals;
+      box.innerHTML = `<div class="suggest__label">Kategoritë</div><div class="suggest__cats">${topCats(6).map((x) => `<button type="button" data-sgcat="${esc(x.cat)}">${esc(x.name)} (${x.count})</button>`).join("")}</div>
+        ${list.length ? `<div class="suggest__label">${seen.length ? "Shikuar së fundi" : "Në ofertë"}</div>${list.map((p) => sgItem(p, "")).join("")}` : ""}`;
+      box.hidden = false;
+      return;
+    }
     const hits = PRODUCTS.filter((p) => textMatch(p, q)).sort((a, b) => searchScore(b, q) - searchScore(a, q));
     const cats = {};
     hits.forEach((p) => { cats[p.cat] = (cats[p.cat] || 0) + 1; });
     box.innerHTML = hits.length
       ? `${Object.keys(cats).length > 1 ? `<div class="suggest__label">Kategoritë</div><div class="suggest__cats">${Object.entries(cats).map(([c, n]) => `<button type="button" data-sgcat="${esc(c)}">${esc(c)} (${n})</button>`).join("")}</div>` : ""}
          <div class="suggest__label">Produktet</div>
-         ${hits.slice(0, 6).map((p) => `<button type="button" class="sg-item" role="option" data-open="${p.id}">${media(p, "", false, "thumb")}<span><b>${highlight(p.name, q)}</b><small>${esc(p.cat)} · ${stockLabel(p).replace(/<[^>]+>/g, "")}</small></span>${isQuote(p) ? `<span class="price price--quote">Me kërkesë</span>` : `<span class="price ${p.old ? "price--sale" : ""}">${fmt(p.price)}</span>`}</button>`).join("")}
+         ${hits.slice(0, 6).map((p) => sgItem(p, q)).join("")}
          <button type="button" class="suggest__all" data-sgall>Shiko të gjitha rezultatet (${hits.length}) për “${esc(q)}”</button>`
-      : `<div class="suggest__none">Nuk u gjet asnjë produkt për “${esc(q)}”.${didYouMean(q) ? ` A keni parasysh <button type="button" class="link-btn" data-dym="${esc(didYouMean(q))}">“${esc(didYouMean(q))}”</button>?` : " Provoni një markë, model ose specifikë, p.sh. “Wi‑Fi 7” ose “32 GB”."}</div>`;
+      : `<div class="suggest__none">Nuk u gjet asnjë produkt për “${esc(q)}”.${didYouMean(q) ? ` A ke parasysh <button type="button" class="link-btn" data-dym="${esc(didYouMean(q))}">“${esc(didYouMean(q))}”</button>?` : " Provo një markë, model ose specifikë, p.sh. “Wi‑Fi 7” ose “32 GB”."}</div>`;
     box.hidden = false;
   }
   function hideSuggest() { $("#suggest").hidden = true; }
@@ -1195,7 +1233,7 @@
     $("#cartTotalMini").textContent = fmt(t.subtotal);
 
     const left = S.freeShippingFrom - t.subtotal;
-    $("#shipMeter").innerHTML = (left > 0 ? `Shtoni edhe <b>${fmt(left)}</b> për dërgesë falas` : "<strong>Dërgesa juaj është falas</strong>") +
+    $("#shipMeter").innerHTML = (left > 0 ? `Shto edhe <b>${fmt(left)}</b> për dërgesë falas` : "<strong>Dërgesa jote është falas</strong>") +
       `<div class="bar"><i style="width:${Math.min(100, (t.subtotal / S.freeShippingFrom) * 100)}%"></i></div>`;
 
     $("#cartList").innerHTML = cartBlocks().map((b) => {
@@ -1433,10 +1471,10 @@
         </div>
         <h3>Si funksionon</h3>
         <ul>
-          <li>Pas porosisë ju kontaktojmë në telefon për ta konfirmuar.</li>
-          <li>Korrieri ju telefonon para se të vijë te adresa juaj.</li>
+          <li>Pas porosisë të kontaktojmë në telefon për ta konfirmuar.</li>
+          <li>Korrieri të telefonon para se të vijë te adresa jote.</li>
           <li>${payLine()}</li>
-          <li>Kontrolloni paketimin para se ta pranoni. Nëse është i dëmtuar, mos e pranoni dhe na lajmëroni.</li>
+          <li>Kontrollo paketimin para se ta pranosh. Nëse është i dëmtuar, mos e prano dhe na lajmëro.</li>
         </ul>`,
     },
     returns: {
@@ -1451,7 +1489,7 @@
         </ul>
         <h3>Hapat</h3>
         <ul>
-          <li>Na kontaktoni dhe na jepni numrin e porosisë.</li>
+          <li>Na kontakto dhe na jep numrin e porosisë.</li>
           <li>Sillni produktin në dyqan ose ne organizojmë marrjen e tij.</li>
           <li>Pas kontrollit, paratë kthehen brenda 14 ditëve me të njëjtën mënyrë pagese.</li>
         </ul>`,
@@ -1471,13 +1509,13 @@
           <li>Ndërhyrjet nga servise të paautorizuara.</li>
           <li>Konsumin normal, si bateritë pas ciklit të tyre të jetës.</li>
         </ul>
-        <h3>Si të aplikoni</h3>
-        <ul><li>Sillni produktin me faturën ose fletën e garancisë, ose na kontaktoni që ta marrim ne.</li></ul>`,
+        <h3>Si të aplikosh</h3>
+        <ul><li>Sill produktin me faturën ose fletën e garancisë, ose na kontakto që ta marrim ne.</li></ul>`,
     },
     installments: {
       title: "Pagesat",
       html: () => `
-        <p class="lead">Asnjë pagesë nuk merret online. ${payMethods().length ? "Zgjidh mënyrën e pagesës kur përfundon porosinë." : "Mënyrën e pagesës e konfirmojmë me telefon kur ju kontaktojmë për porosinë."}</p>
+        <p class="lead">Asnjë pagesë nuk merret online. ${payMethods().length ? "Zgjidh mënyrën e pagesës kur përfundon porosinë." : "Mënyrën e pagesës e konfirmojmë me telefon kur të kontaktojmë për porosinë."}</p>
         ${payMethods().length ? `<ul>${payMethods().map(([, t, sub]) => `<li><b>${t}</b> — ${sub}.</li>`).join("")}
           ${S.installments ? `<li><b>Me këste</b> — deri në ${S.installments} muaj. Kushtet e sakta varen nga banka dhe konfirmohen para dërgesës.</li>` : ""}
         </ul>` : `<p>Shfaqim vetëm mënyrat e pagesës që janë konfirmuar dhe punojnë realisht, me kostot dhe kushtet e tyre.</p>`}
@@ -1489,8 +1527,8 @@
         <p class="lead">Jemi këtu për pyetje rreth produkteve, porosive ose ofertave për biznese.</p>
         <div class="info__contact">
           ${realPhone() ? `<div>${svg('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>')}<span>Telefoni <b>${esc(S.phone)}</b></span></div>` : ""}
-          <button type="button" class="btn btn--primary" data-business>Na shkruani</button>
-          ${S.whatsapp ? `<a href="https://wa.me/${esc(S.whatsapp)}" target="_blank" rel="noopener">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.5A8.4 8.4 0 1 1 21 11.5z"/>')}<span>Shkruani në WhatsApp</span></a>` : ""}
+          <button type="button" class="btn btn--primary" data-business>Na shkruaj</button>
+          ${S.whatsapp ? `<a href="https://wa.me/${esc(S.whatsapp)}" target="_blank" rel="noopener">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.5A8.4 8.4 0 1 1 21 11.5z"/>')}<span>Shkruaj në WhatsApp</span></a>` : ""}
           ${S.email ? `<div>${svg('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>')}<span>Email <b>${esc(S.email)}</b></span></div>` : ""}
         </div>`,
     },
@@ -1600,10 +1638,19 @@
         return `<li>${lucide(icon)}<small>${label}</small><b ${v === undefined ? 'class="is-unknown"' : ""}>${esc(val)}</b></li>`;
       }).join("")}</ul>`;
   }
+  // Të ngjashme: e njëjta kategori, çmim i afërt (në përqindje), i njëjti lloj, soket ose seri; ato pa stok ose pa çmim në fund.
+  function similar(p, n = 4) {
+    const far = (x) => {
+      let d = isQuote(p) ? 0 : isQuote(x) ? 3 : Math.abs(Math.log(x.price / p.price)) * 2;
+      for (const k of ["type", "socket", "series", "chip", "screen", "size"]) if (p.attrs[k] !== undefined && String(p.attrs[k]) === String(x.attrs[k])) d -= 0.35;
+      return d + (!isQuote(x) && !(x.stock > 0) ? 1 : 0);
+    };
+    return PRODUCTS.filter((x) => x.cat === p.cat && x.id !== p.id).map((x) => [far(x), x]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
+  }
   function specGroupsHTML(p) {
     const facets = FACETS[p.cat] || [];
     const used = new Set();
-    const row = ([k, v]) => (k ? `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>` : `<tr><td colspan="2">${esc(v)}</td></tr>`);
+    const row = ([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${Array.isArray(v) ? `<ul class="spec-list">${v.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : esc(v)}</td></tr>`;
     const groups = SPEC_GROUPS.map(([title, keys]) => {
       const rows = keys.map((k) => facets.find((f) => f.key === k)).filter((f) => f && p.attrs[f.key] !== undefined).map((f) => { used.add(f.key); return [f.label, fmtVal(p.cat, f.key, p.attrs[f.key])]; });
       return [title, rows];
@@ -1617,7 +1664,7 @@
       ...missing.map((k) => [facets.find((f) => f.key === k)?.label || k, "Sipas konfigurimit · verifikohet sipas kodit të artikullit"]),
       ["Garancia", isQuote(p) ? "Konfirmohet me ofertën" : "24 muaj"],
     ]]);
-    if (p.specs.length) groups.push(["Veçoritë nga prodhuesi", p.specs.map((x, i) => [i ? "" : "Pikat kryesore", x])]);
+    if (p.specs.length) groups.push(["Veçoritë nga prodhuesi", [["Pikat kryesore", p.specs]]]);
     const html = groups.filter(([, rows]) => rows.length).map(([title, rows]) =>
       `<tbody><tr class="spec-group"><th colspan="2" scope="colgroup">${esc(title)}</th></tr>${rows.map(row).join("")}</tbody>`).join("");
     const total = groups.reduce((n, [, r]) => n + r.length, 0);
@@ -1681,7 +1728,7 @@
       if (me.ddr) group(`Memorie ${me.ddr}`, partsOf("ram").filter((x) => infoOf(x).ddr === me.ddr && infoOf(x).form === "DIMM"), `#/kategoria/memorie-ram?ddr=${me.ddr}`);
     } else if (me.kind === "ram") {
       rows.push(["Lloji", me.ddr || unknown], ["Forma", me.form === "SO-DIMM" ? "SO-DIMM (laptopë, mini PC)" : "DIMM (PC desktop)"]);
-      if (me.form === "SO-DIMM") note("Memorie për laptopë dhe mini PC. Nuk hyn në pllakat amë desktop; kontrolloni llojin dhe shpejtësinë që pranon pajisja juaj.");
+      if (me.form === "SO-DIMM") note("Memorie për laptopë dhe mini PC. Nuk hyn në pllakat amë desktop; kontrollo llojin dhe shpejtësinë që pranon pajisja jote.");
       else if (me.ddr) {
         group(`Pllaka amë me ${me.ddr}`, partsOf("mb").filter((x) => infoOf(x).ddr === me.ddr), `#/kategoria/pllaka-ame?ddr=${me.ddr}`);
         group("Procesorë për këtë memorie", partsOf("cpu").filter((x) => infoOf(x).ddr === me.ddr));
@@ -1715,7 +1762,7 @@
     } else if (me.kind === "cooler") {
       if (me.rad) rows.push(["Lloji", `Ftohje me lëng, radiator ${me.rad} mm`]);
       rows.push(["Soketet", (p.attrs && p.attrs.socket) || unknown]);
-      if (me.rad) note(`Kontrolloni që kasa të mbajë radiator ${me.rad} mm në pjesën e përparme ose sipër.`);
+      if (me.rad) note(`Kontrollo që kasa të mbajë radiator ${me.rad} mm në pjesën e përparme ose sipër.`);
     }
     const slot = BSPEC[p.id]?.slot;
     const chip = (x) => `<li><a class="cmpt__item" href="${productHref(x.id)}">${media(x, "", false, "thumb")}<span><b>${esc(shortName(x))}</b><small>${isQuote(x) ? "Çmimi me kërkesë" : fmt(x.price)}</small></span></a></li>`;
@@ -1752,7 +1799,7 @@
     addRecent(id);
     const d = discount(p);
     const imgs = gallery(p);
-    const related = PRODUCTS.filter((x) => x.cat === p.cat && x.id !== p.id).sort((a, b) => Math.abs(a.price - p.price) - Math.abs(b.price - p.price)).slice(0, 4);
+    const related = similar(p);
     const w = wish.has(p.id), cmp = compare.includes(p.id);
     const inShop = PRODUCTS.includes(p);
     const crumbs = [`<a href="#/">Ballina</a>`, inShop ? `<a href="#/kategoria/${catSlug(p.cat)}">${esc(p.cat)}</a>` : "", `<span aria-current="page">${esc(p.name)}</span>`].filter(Boolean);
@@ -1760,7 +1807,7 @@
     const quote = isQuote(p);
     // Me çmim, por pa stok: gjendje e veçantë me kërkesë disponueshmërie (Raundi 04, f. 20).
     const soldOut = !quote && !(p.stock > 0);
-    showView("product", `${p.name} · ITCOM`, quote ? `${p.name}: ${shortSpecs(p)}. Kërkoni ofertë nga ITCOM për çmimin dhe afatin.` : `${p.name}: ${shortSpecs(p)}. ${fmt(p.price)} me TVSH, garanci 24 muaj, dërgesë në gjithë Kosovën.`);
+    showView("product", `${p.name} · ITCOM`, quote ? `${p.name}: ${shortSpecs(p)}. Kërko ofertë nga ITCOM për çmimin dhe afatin.` : `${p.name}: ${shortSpecs(p)}. ${fmt(p.price)} me TVSH, garanci 24 muaj, dërgesë në gjithë Kosovën.`);
     $("#viewProduct").innerHTML = `
       <nav class="crumbs" aria-label="Navigimi">${crumbs.join('<span aria-hidden="true">/</span>')}</nav>
       <div class="pp">
@@ -1779,9 +1826,9 @@
           <h1>${esc(p.name)}</h1>
           <p class="pp__sub">${esc(shortSpecs(p))}</p>
           <p class="pp__sku">Kodi i artikullit: <span class="mono">${esc(p.id.toUpperCase())}</span></p>
-          <div class="pp__price">${priceHTML(p)}${d ? `<span class="pp__save">Kurseni ${fmt(p.old - p.price)}</span>` : ""}</div>
+          <div class="pp__price">${priceHTML(p)}${d ? `<span class="pp__save">Kursen ${fmt(p.old - p.price)}</span>` : ""}</div>
           ${quote ? `<p class="pp__vat">Çmimi, stoku dhe afati i dorëzimit konfirmohen nga ekipi ITCOM me ofertë, zakonisht brenda ditës së punës.</p>` : `<p class="pp__vat">Çmimi përfshin TVSH ${Math.round(S.vatRate * 100)}%${S.installments ? ` · ose ${S.installments} × ${fmt(p.price / S.installments)} në muaj` : ""}</p>`}
-          <div class="pp__stock">${stockLabel(p)}<span>${quote ? "Produkt me porosi nga furnitori" : p.stock ? `Porosit sot, arrin <b>${deliveryDate(2)}</b> · marrje falas në dyqan` : "Aktualisht pa stok · ju njoftojmë kur vjen ose ju tregojmë afatin"}</span></div>
+          <div class="pp__stock">${stockLabel(p)}<span>${quote ? "Produkt me porosi nga furnitori" : p.stock ? `Porosit sot, arrin <b>${deliveryDate(2)}</b> · marrje falas në dyqan` : "Aktualisht pa stok · të njoftojmë kur vjen ose të tregojmë afatin"}</span></div>
           ${variantsHTML(p)}
           <div class="pp__buy">
             ${quote ? `<button type="button" class="btn btn--cta btn--lg" data-quote="${p.id}">Kërko ofertë</button>` : soldOut ? `<button type="button" class="btn btn--cta btn--lg btn--notify" data-notify="${p.id}">Më njofto kur vjen</button>` : `<button type="button" class="btn btn--cta btn--lg" id="ppAdd">Shto në shportë</button>
@@ -1937,8 +1984,8 @@
         const v = el.value.trim();
         let err = "";
         if (!f.optional && !v) err = "Plotësojeni këtë fushë";
-        else if (v && f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) err = "Shkruani një email të vlefshëm";
-        else if (v && f.type === "tel" && v.replace(/\D/g, "").length < 8) err = "Shkruani një numër me të paktën 8 shifra";
+        else if (v && f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) err = "Shkruaj një email të vlefshëm";
+        else if (v && f.type === "tel" && v.replace(/\D/g, "").length < 8) err = "Shkruaj një numër me të paktën 8 shifra";
         el.closest(".field").classList.toggle("invalid", !!err);
         el.closest(".field").querySelector(".err").textContent = err;
         if (err && !bad) bad = el;
@@ -1956,7 +2003,7 @@
   function openNotify(p) {
     openForm({
       title: "Më njofto kur vjen",
-      intro: `${productSummary(p)}Produkti nuk është në stok tani. Ju njoftojmë kur të vijë ose ju tregojmë afatin e furnizimit; pa detyrim blerjeje.`,
+      intro: `${productSummary(p)}Produkti nuk është në stok tani. Të njoftojmë kur të vijë ose të tregojmë afatin e furnizimit; pa detyrim blerjeje.`,
       submit: "Dërgo kërkesën",
       fields: [
         { id: "name", label: "Emri", value: me()?.name, attrs: 'autocomplete="name"' },
@@ -1966,7 +2013,7 @@
       onSubmit: (v) => {
         const ok = window.CMS?.saveInquiry({ type: "contact", name: v.name, phone: v.phone, email: v.email, productId: p.id, message: `Kërkesë disponueshmërie: ${p.name} (${p.id.toUpperCase()})${variantOf(p) ? `, varianti ${variantOf(p)}` : ""}`, tags: ["njoftim-stoku"] });
         closeModal();
-        toast(ok ? "Faleminderit! Ju njoftojmë kur produkti të jetë në stok." : "Kërkesa nuk u dërgua. Provoni përsëri.");
+        toast(ok ? "Faleminderit! Të njoftojmë kur produkti të jetë në stok." : "Kërkesa nuk u dërgua. Provo përsëri.");
       },
     });
   }
@@ -1977,12 +2024,12 @@
         { id: "name", label: "Emri", value: me()?.name, attrs: 'autocomplete="name"' },
         { id: "phone", label: "Telefoni", type: "tel", attrs: 'autocomplete="tel"' },
         { id: "email", label: "Email-i", type: "email", optional: true, value: me()?.email, attrs: 'autocomplete="email"' },
-        { id: "message", label: "Çfarë ju duhet?", type: "textarea", full: true, value: message },
+        { id: "message", label: "Çfarë të duhet?", type: "textarea", full: true, value: message },
       ],
       onSubmit: (v) => {
         const ok = window.CMS?.saveInquiry({ type, name: v.name, phone: v.phone, email: v.email, message: v.message, tags });
         closeModal();
-        toast(ok ? "Faleminderit! Kërkesa u dërgua — ekipi ju kthen përgjigje." : "Kërkesa nuk u dërgua. Provoni përsëri.");
+        toast(ok ? "Faleminderit! Kërkesa u dërgua — ekipi të kthen përgjigje." : "Kërkesa nuk u dërgua. Provo përsëri.");
       },
     });
   }
@@ -1990,18 +2037,18 @@
     const p = byId[id];
     openForm({
       title: "Pyet për produktin",
-      intro: `${esc(p.name)} · ${esc(p.id.toUpperCase())}. Ekipi ITCOM ju përgjigjet brenda ditës së punës.`,
+      intro: `${esc(p.name)} · ${esc(p.id.toUpperCase())}. Ekipi ITCOM të përgjigjet brenda ditës së punës.`,
       submit: "Dërgo pyetjen",
       fields: [
         { id: "name", label: "Emri", value: me()?.name, attrs: 'autocomplete="name"' },
         { id: "phone", label: "Telefoni", type: "tel", attrs: 'autocomplete="tel"' },
         { id: "email", label: "Email-i", type: "email", optional: true, value: me()?.email, attrs: 'autocomplete="email"' },
-        { id: "message", label: "Pyetja juaj", type: "textarea", full: true, value: p.cat === "Laptopë" ? "Do ta përdor për: " : "" },
+        { id: "message", label: "Pyetja jote", type: "textarea", full: true, value: p.cat === "Laptopë" ? "Do ta përdor për: " : "" },
       ],
       onSubmit: (v) => {
         const ok = window.CMS?.saveInquiry({ type: "contact", name: v.name, phone: v.phone, email: v.email, message: v.message, productId: p.id, tags: ["pyetje-produkti"] });
         closeModal();
-        toast(ok ? "Faleminderit! Pyetja u dërgua — do t'ju kontaktojmë së shpejti." : "Pyetja nuk u dërgua. Na telefononi ose provoni përsëri.");
+        toast(ok ? "Faleminderit! Pyetja u dërgua — do të të kontaktojmë së shpejti." : "Pyetja nuk u dërgua. Na telefono ose provo përsëri.");
       },
     });
   }
@@ -2016,12 +2063,12 @@
         { id: "name", label: "Personi i kontaktit", value: me()?.name, attrs: 'autocomplete="name"' },
         { id: "email", label: "Email-i i punës", type: "email", value: me()?.email, attrs: 'autocomplete="email"' },
         { id: "phone", label: "Telefoni", type: "tel", attrs: 'autocomplete="tel"' },
-        { id: "message", label: "Çfarë ju duhet", type: "textarea", full: true, value: items ? `Artikujt nga shporta:\n${items}\n\n` : "" },
+        { id: "message", label: "Çfarë të duhet", type: "textarea", full: true, value: items ? `Artikujt nga shporta:\n${items}\n\n` : "" },
       ],
       onSubmit: (v) => {
         const ok = window.CMS?.saveInquiry({ type: "quote", company: v.company, name: v.name, email: v.email, phone: v.phone, message: v.message, tags: ["b2b"] });
         closeModal();
-        toast(ok ? "Faleminderit! Kërkesa për ofertë u dërgua — ekipi ITCOM ju kontakton brenda një dite pune." : "Kërkesa nuk u dërgua. Na telefononi ose provoni përsëri.");
+        toast(ok ? "Faleminderit! Kërkesa për ofertë u dërgua — ekipi ITCOM të kontakton brenda një dite pune." : "Kërkesa nuk u dërgua. Na telefono ose provo përsëri.");
       },
     });
   }
@@ -2031,9 +2078,9 @@
     const p = byId[id];
     if (compare.includes(id)) compare = compare.filter((x) => x !== id);
     else if (compare.length && byId[compare[0]].cat !== p.cat) {
-      toast("Mund të krahasoni vetëm produkte nga e njëjta kategori", { label: "Fillo krahasim të ri", fn: () => { compare = [id]; saveCompare(); } });
+      toast("Mund të krahasosh vetëm produkte nga e njëjta kategori", { label: "Fillo krahasim të ri", fn: () => { compare = [id]; saveCompare(); } });
       return;
-    } else if (compare.length >= 4) { toast("Mund të krahasoni deri në 4 produkte"); return; }
+    } else if (compare.length >= 4) { toast("Mund të krahasosh deri në 4 produkte"); return; }
     else compare.push(id);
     saveCompare();
   }
@@ -2048,13 +2095,13 @@
     $("#cmpItems").innerHTML = compare.map((id) => {
       const p = byId[id];
       return `<div class="cmp-chip">${media(p, "", false, "thumb")}<span>${esc(p.name)}</span><button type="button" data-uncmp="${id}" aria-label="Hiq ${esc(p.name)} nga krahasimi">${svg(ICON.x)}</button></div>`;
-    }).join("") + Array.from({ length: 4 - compare.length }, () => `<div class="cmp-slot">Shtoni një produkt</div>`).join("");
+    }).join("") + Array.from({ length: 4 - compare.length }, () => `<div class="cmp-slot">Shto një produkt</div>`).join("");
     $("#cmpOpen").textContent = `Krahaso (${compare.length})`;
     $("#cmpOpen").disabled = compare.length < 2;
   }
 
   function openCompare(onlyDiff = false) {
-    if (compare.length < 2) { toast("Zgjidhni të paktën dy produkte për krahasim"); return; }
+    if (compare.length < 2) { toast("Zgjidh të paktën dy produkte për krahasim"); return; }
     const ps = compare.map((id) => byId[id]);
     const cat = ps[0].cat;
     const minPrice = Math.min(...ps.filter((p) => !isQuote(p)).map((p) => p.price));
@@ -2113,7 +2160,7 @@
     openModal(`<div class="wishlist"><h2>Lista e dëshirave</h2>${items.length
       ? `<div class="wishlist__actions"><button type="button" class="btn btn--cta" data-wish-quote>${lucide("headset")}Kërko ofertë për listën</button><button type="button" class="btn btn--ghost" data-wish-share>${lucide("layers")}Kopjo lidhjen e listës</button></div>
          <div class="grid">${items.map(card).join("")}</div>`
-      : `<div class="empty">${svg(ICON.heart, "icon icon--xl")}<h3>Ende nuk keni ruajtur asgjë</h3><p class="muted">Prekni zemrën te çdo produkt për ta ruajtur këtu.</p></div>`}</div>`, "modal--wish");
+      : `<div class="empty">${svg(ICON.heart, "icon icon--xl")}<h3>Ende nuk ke ruajtur asgjë</h3><p class="muted">Prekni zemrën te çdo produkt për ta ruajtur këtu.</p></div>`}</div>`, "modal--wish");
   }
 
   function wishQuote(ids) {
@@ -2121,7 +2168,7 @@
     closeModal();
     openForm({
       title: "Kërko ofertë për listën",
-      intro: `${plural(items.length, "produkt", "produkte")} nga lista juaj. Ndryshoni sasitë në shënim; ekipi ITCOM ju kthen ofertën me çmime, disponueshmëri dhe afate, zakonisht brenda ditës së punës.`,
+      intro: `${plural(items.length, "produkt", "produkte")} nga lista jote. Ndrysho sasitë në shënim; ekipi ITCOM të kthen ofertën me çmime, disponueshmëri dhe afate, zakonisht brenda ditës së punës.`,
       submit: "Dërgo kërkesën",
       fields: [
         { id: "company", label: "Kompania", optional: true, attrs: 'autocomplete="organization"' },
@@ -2133,14 +2180,14 @@
       onSubmit: (v) => {
         const ok = window.CMS?.saveInquiry({ type: "quote", company: v.company, name: v.name, phone: v.phone, email: v.email, message: v.message, tags: ["lista-e-ruajtur"] });
         closeModal();
-        toast(ok ? "Faleminderit! Kërkesa për ofertë u dërgua." : "Kërkesa nuk u dërgua. Provoni përsëri.");
+        toast(ok ? "Faleminderit! Kërkesa për ofertë u dërgua." : "Kërkesa nuk u dërgua. Provo përsëri.");
       },
     });
   }
   async function wishShare(ids) {
     const url = listHref(ids);
     try { await navigator.clipboard.writeText(url); toast("Lidhja e listës u kopjua"); }
-    catch { window.prompt("Kopjoni lidhjen e listës:", url); }
+    catch { window.prompt("Kopjo lidhjen e listës:", url); }
   }
   // Faqja e një liste të ndarë (#/lista/id1,id2,…): produktet, "Ruaj të gjitha" dhe kërkesa për ofertë.
   function renderSharedList(raw) {
@@ -2164,7 +2211,7 @@
         // Një PC nga konfiguruesi = një rresht me numrin e pjesëve; pjesët janë në shportë dhe në porosi.
         if (b.pc) { const n = b.lines[0].qty; return `<li><span>${n} × ${esc(pcs[b.pc]?.name || "PC")}<small class="sum__sku">Konfigurim PC · ${b.lines.length} pjesë</small></span><span class="num">${fmt(b.lines.reduce((s, l) => s + byId[l.id].price * l.qty, 0))}</span></li>`; }
         const l = b.line, p = byId[l.id]; const v = PRODUCTS.includes(p) ? variantOf(p) : "";
-        return `<li><span>${l.qty} × ${esc(p.name)}<small class="sum__sku">${esc(p.id.toUpperCase())}${v ? ` · ${esc(v)}` : ""}</small></span><span class="num">${fmt(p.price * l.qty)}</span></li>`;
+        return `<li class="has-pic">${media(p, "", false, "thumb")}<span>${l.qty} × ${esc(p.name)}<small class="sum__sku">${esc(p.id.toUpperCase())}${v ? ` · ${esc(v)}` : ""}</small></span><span class="num">${fmt(p.price * l.qty)}</span></li>`;
       }).join("")}</ul>
       <div id="promoSlot">${promoHTML(t)}</div>
       <dl class="sum__totals" id="sumRows">${sumRows(t)}</dl>
@@ -2244,13 +2291,15 @@
           <a class="link-back" href="#/produktet">← Kthehu te produktet</a>
         </div>
         ${summaryHTML(t, `<a class="btn btn--cta btn--block btn--lg" href="#/porosia">Vazhdo te porosia</a>`)}
-      </div>` : `
+      </div>
+      ${dealsRow("Edhe këto janë në ofertë", cart.map((l) => l.id))}` : `
       <div class="state">
         ${svg(ICON.bag, "icon icon--xl")}
         <h2>Shporta jote është bosh</h2>
         <p class="muted">Shfleto kategoritë ose kërko një model.</p>
         <a class="btn btn--primary" href="#/produktet">Shiko produktet</a>
-      </div>`}`;
+      </div>
+      ${browseHTML()}`}`;
   }
 
   function renderCheckout() {
@@ -2292,7 +2341,7 @@
             </fieldset>
             <fieldset class="options">
               <legend>Pagesa</legend>
-              ${payMethods().length ? payMethods().map(([k, t, sub], i) => `<label class="option"><input type="radio" name="pay" value="${k}" ${i ? "" : "checked"} /><span>${t}<small>${sub[0].toUpperCase() + sub.slice(1)}</small></span>${k === "card" ? CARD_LOGOS : ""}</label>`).join("") : `<input type="hidden" name="pay" value="confirm" /><p class="options__note">Mënyrën e pagesës e konfirmojmë me telefon kur ju kontaktojmë për porosinë. Shfaqim vetëm metodat e konfirmuara.</p>`}
+              ${payMethods().length ? payMethods().map(([k, t, sub], i) => `<label class="option"><input type="radio" name="pay" value="${k}" ${i ? "" : "checked"} /><span>${t}<small>${sub[0].toUpperCase() + sub.slice(1)}</small></span>${k === "card" ? CARD_LOGOS : ""}</label>`).join("") : `<input type="hidden" name="pay" value="confirm" /><p class="options__note">Mënyrën e pagesës e konfirmojmë me telefon kur të kontaktojmë për porosinë. Shfaqim vetëm metodat e konfirmuara.</p>`}
               ${cardOn() || !DEMO ? "" : `<div class="paycard paycard--muted">${CARD_LOGOS}<p>Visa dhe Mastercard aktivizohen me lidhjen e bankës. Të dhënat e kartës nuk kërkohen në këtë faqe.</p></div>`}
               ${S.installments && payMethods().length ? `<label class="option"><input type="radio" name="pay" value="inst" /><span>Me këste mujore<small>Deri në ${S.installments} muaj · kushtet i konfirmon ekipi para dërgesës</small></span></label>` : ""}
             </fieldset>
@@ -2300,7 +2349,7 @@
         </div>
         ${summaryHTML(t0, `<button class="btn btn--cta btn--block btn--lg" type="submit" value="site">Dërgo porosinë</button>
           ${S.whatsapp ? `<button class="btn btn--wa btn--block btn--lg" type="submit" value="wa">Porosit me WhatsApp</button>` : ""}
-          <p class="sum__note">Pas porosisë ju telefonojmë për konfirmim. Asnjë pagesë nuk merret online.</p>
+          <p class="sum__note">Pas porosisë të telefonojmë për konfirmim. Asnjë pagesë nuk merret online.</p>
           ${demoNote()}
           <a class="link-back" href="#/shporta">← Kthehu te shporta</a>`)}
       </form>`;
@@ -2325,11 +2374,11 @@
     });
 
     const rules = {
-      name: (v) => v.trim().length >= 2 || "Shkruani emrin dhe mbiemrin",
-      email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || "Shkruani një email të vlefshëm, p.sh. emri@kompania.com",
-      phone: (v) => v.replace(/\D/g, "").length >= 8 || "Shkruani një numër telefoni me të paktën 8 shifra",
-      city: (v) => v.trim().length >= 2 || "Shkruani qytetin",
-      address: (v) => delivery() === "pickup" || v.trim().length >= 4 || "Shkruani rrugën dhe numrin",
+      name: (v) => v.trim().length >= 2 || "Shkruaj emrin dhe mbiemrin",
+      email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || "Shkruaj një email të vlefshëm, p.sh. emri@kompania.com",
+      phone: (v) => v.replace(/\D/g, "").length >= 8 || "Shkruaj një numër telefoni me të paktën 8 shifra",
+      city: (v) => v.trim().length >= 2 || "Shkruaj qytetin",
+      address: (v) => delivery() === "pickup" || v.trim().length >= 4 || "Shkruaj rrugën dhe numrin",
       zip: (v) => !v.trim() || /^[A-Za-z0-9 -]{3,10}$/.test(v.trim()) || "Kodi postar duket i pasaktë, p.sh. 10000",
     };
     form.addEventListener("submit", (e) => {
@@ -2344,7 +2393,7 @@
         if (res === true) input.removeAttribute("aria-invalid"); else { input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", `co-${name}-err`); }
         if (res !== true && !firstBad) firstBad = input;
       }
-      if (firstBad) { firstBad.focus(); announce("Plotësoni fushat e shënuara"); return; }
+      if (firstBad) { firstBad.focus(); announce("Plotëso fushat e shënuara"); return; }
       const t = totals(delivery());
       const fields = Object.fromEntries(["name", "company", "phone", "email", "address", "city", "zip"].map((k) => [k, form.elements[k]?.value.trim() || ""]));
       if (promo && !t.code) { $("#promoCode")?.focus(); announce("Kodi i zbritjes nuk vlen. Hiqeni ose ndryshojeni."); return; }
@@ -2364,7 +2413,7 @@
           `Adresa: ${fields.address}, ${fields.zip} ${fields.city}`,
         ];
         window.open(`https://wa.me/${S.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
-        toast("U hap WhatsApp me porosinë tuaj. Dërgojeni mesazhin për ta përfunduar.");
+        toast("U hap WhatsApp me porosinë tënde. Dërgoje mesazhin për ta përfunduar.");
         return;
       }
       const number = window.CMS?.saveOrder({ lines: cart.map((l) => ({ product: byId[l.id], qty: l.qty, ...(l.pc ? { pc: pcName(l) } : {}) })), form: fields, totals: t, delivery: delivery(), pay: form.elements.pay.value })
@@ -2483,7 +2532,7 @@
   function renderOnRequest(g, x) {
     const name = x ? x.name : g.name;
     const builder = x ? x.builder : g.subs.some((y) => y.builder);
-    showView("page", `${name} · ITCOM`, `${name} nga ITCOM: na tregoni çfarë ju duhet dhe ekipi ju kthen përgjigje me disponueshmëri dhe çmim.`);
+    showView("page", `${name} · ITCOM`, `${name} nga ITCOM: na trego çfarë të duhet dhe ekipi të kthen përgjigje me disponueshmëri dhe çmim.`);
     const siblings = g.subs.filter((y) => !x || y !== x);
     $("#viewPage").innerHTML = `
       ${crumbsHTML([["Ballina", "#/"], ["Kategoritë", "#/kategorite"], ...(x ? [[g.name, `#/kategoria/${g.slug}`]] : []), [name]])}
@@ -2491,7 +2540,7 @@
         <span class="onreq__icon">${lucide(g.icon || "layers")}</span>
         <div>
           <h1 class="page-title">${esc(name)}</h1>
-          <p>Produktet e kësaj kategorie ende nuk janë në katalogun online. Na tregoni modelin ose nevojën dhe ekipi ITCOM ju kthen përgjigje me disponueshmëri dhe çmim.</p>
+          <p>Produktet e kësaj kategorie ende nuk janë në katalogun online. Na trego modelin ose nevojën dhe ekipi ITCOM të kthen përgjigje me disponueshmëri dhe çmim.</p>
           <div class="onreq__cta">
             <button type="button" class="btn btn--cta" data-request="${esc(x ? x.slug : g.slug)}">Kërko ofertë</button>
             ${builder ? `<a class="btn btn--ghost" href="#builder" data-builder>Zgjidhe në konfiguruesin 3D</a>` : ""}
@@ -2508,12 +2557,19 @@
     $("#viewPage").innerHTML = `
       ${crumbsHTML([["Ballina", "#/"], ["Kategoritë"]])}
       <h1 class="page-title">Të gjitha kategoritë</h1>
-      <p class="muted page-sub">Kategoritë me numër kanë produkte online; të tjerat i porosisni me kërkesë.</p>
-      <div class="allcats">${GROUPS.map((g) => `
+      <p class="muted page-sub">${plural(PRODUCTS.length, "produkt", "produkte")} në ${GROUPS.length} grupe. Çfarë nuk është online, e porosit me kërkesë.</p>
+      <div class="allcats">${GROUPS.map((g) => {
+        const have = g.subs.filter((x) => x.count), ask = g.subs.filter((x) => !x.count);
+        return `
         <section class="allcats__group">
-          <h2><a href="#/kategoria/${g.slug}">${lucide(g.icon || "layers")}<span>${esc(g.name)}</span></a></h2>
-          <ul>${g.subs.map((x) => `<li><a href="${subHref(x)}">${esc(x.name)}</a>${x.count ? `<small>${x.count}</small>` : ""}</li>`).join("")}</ul>
-        </section>`).join("")}
+          <div class="allcats__head">
+            <h2><a href="#/kategoria/${g.slug}">${lucide(g.icon || "layers")}<span>${esc(g.name)}</span></a></h2>
+            ${g.count ? `<a class="home-sec__link" href="#/kategoria/${g.slug}" aria-label="Shiko ${esc(g.name)}">${plural(g.count, "produkt", "produkte")}</a>` : ""}
+          </div>
+          ${have.length ? `<ul class="ctiles">${have.map(catTile).join("")}</ul>` : ""}
+          ${ask.length ? `<p class="allcats__ask"><span>Me kërkesë:</span> ${ask.map((x) => `<a href="${subHref(x)}">${esc(x.name)}</a>`).join("")}</p>` : ""}
+        </section>`;
+      }).join("")}
       </div>`;
   }
 
@@ -2577,11 +2633,12 @@
   }
 
   // Servisi: shërbimet dhe rezervimi i terminit (CMS → Terminet)
+  const SVC_ICONS = [[/montim/, "pc-case"], [/diagnostik/, "gauge"], [/pastrim|mirembajtje/, "sparkles"], [/biznes|konsult/, "headset"]];
   function renderServices(pre = "") {
     const list = window.CMS?.services || [];
-    showView("page", "Servisi dhe terminet · ITCOM", "Montim PC, diagnostikim, pastrim dhe konsulta për biznese. Rezervoni një termin, ekipi ju telefonon për ta konfirmuar.");
+    showView("page", "Servisi dhe terminet · ITCOM", "Montim PC, diagnostikim, pastrim dhe konsulta për biznese. Rezervo një termin, ekipi të telefonon për ta konfirmuar.");
     if (!list.length) {
-      $("#viewPage").innerHTML = `${crumbsHTML([["Ballina", "#/"], ["Servisi"]])}<h1 class="page-title">Servisi</h1><div class="state"><p>Për servis dhe montim na shkruani dhe ju kontaktojmë.</p><button type="button" class="btn btn--primary" data-info="contact">Kontakti</button></div>`;
+      $("#viewPage").innerHTML = `${crumbsHTML([["Ballina", "#/"], ["Servisi"]])}<h1 class="page-title">Servisi</h1><div class="state"><p>Për servis dhe montim na shkruaj dhe të kontaktojmë.</p><button type="button" class="btn btn--primary" data-info="contact">Kontakti</button></div>`;
       return;
     }
     const priceText = (sv) => (sv.price === 0 ? "Falas" : sv.price ? fmt(sv.price) : "Çmimi pas diagnostikimit");
@@ -2596,16 +2653,31 @@
     $("#viewPage").innerHTML = `
       ${crumbsHTML([["Ballina", "#/"], ["Servisi"]])}
       <h1 class="page-title">Servisi dhe terminet</h1>
-      <p class="muted page-sub">${esc(window.CMS?.hours || "")}${window.CMS?.hours ? " · " : ""}Rezervoni online; ekipi ju telefonon për ta konfirmuar terminin.</p>
+      <p class="muted page-sub">${esc(window.CMS?.hours || "")}${window.CMS?.hours ? " · " : ""}Rezervo online; ekipi të telefonon për ta konfirmuar terminin.</p>
       <div class="svc-layout">
         <ul class="svc-cards">${list.map((sv) => `
           <li class="svc-card">
+            <span class="svc-card__ic">${lucide(SVC_ICONS.find(([re]) => re.test(fold(sv.name)))?.[1] || "calendar-check")}</span>
             <h2>${esc(sv.name)}</h2>
             <p>${esc(sv.description)}</p>
-            <p class="svc-card__meta"><span>${sv.duration} min${sv.onsite ? " · te ju" : " · në dyqan"}</span><b>${priceText(sv)}</b></p>
+            <p class="svc-card__meta"><span>${sv.duration} min${sv.onsite ? " · te ti" : " · në dyqan"}</span><b>${priceText(sv)}</b></p>
             <button type="button" class="btn btn--ghost" data-book="${esc(sv.id)}">Rezervo</button>
           </li>`).join("")}
         </ul>
+        <div class="svc-more">
+          <section class="card-box" aria-labelledby="svcHow">
+            <h2 id="svcHow">Si funksionon</h2>
+            <ol class="svc-steps">
+              <li><b>Zgjidh shërbimin</b><span>Plotëso datën, orën dhe numrin e telefonit.</span></li>
+              <li><b>Ekipi të telefonon</b><span>Konfirmojmë terminin dhe çfarë duhet të sjellësh.</span></li>
+              <li><b>Sill pajisjen</b><span>Punën e nisim pasi ta dish çmimin.</span></li>
+            </ol>
+          </section>
+          <a class="svc-build" href="#builder">
+            <img src="assets/builds/g1440-720.webp" alt="" width="720" height="600" loading="lazy" decoding="async" />
+            <span><b>Po ndërton një PC?</b><small>Zgjidh pjesët në 3D dhe shto montimin te porosia.</small></span>${lucide("arrow-right")}
+          </a>
+        </div>
         <form class="card-box booking" id="bookForm" novalidate>
           <h2>Rezervo një termin</h2>
           <label class="field" for="bk-service">Shërbimi
@@ -2621,7 +2693,7 @@
             <label class="field full" for="bk-note"><span>Shënim <span class="muted">(opsionale)</span></span><textarea id="bk-note" name="note" rows="3" placeholder="P.sh. modeli i pajisjes dhe çfarë problemi ka"></textarea></label>
           </div>
           <button class="btn btn--cta btn--lg" type="submit">Dërgo kërkesën</button>
-          <p class="muted sum__note">Termini është i rezervuar pasi ekipi ju telefonon për konfirmim.</p>
+          <p class="muted sum__note">Termini është i rezervuar pasi ekipi të telefonon për konfirmim.</p>
           ${demoNote()}
         </form>
       </div>`;
@@ -2636,11 +2708,11 @@
       const v = (k) => form.elements[k].value.trim();
       const day = new Date(`${v("date")}T00:00`);
       const rules = {
-        date: () => (!v("date") || isNaN(day) ? "Zgjidhni datën" : v("date") < tomorrow ? "Zgjidhni një datë nga nesër e tutje" : day.getDay() === 0 ? "Të dielën jemi mbyllur" : true),
-        name: () => v("name").length >= 2 || "Shkruani emrin dhe mbiemrin",
-        phone: () => v("phone").replace(/\D/g, "").length >= 8 || "Shkruani një numër me të paktën 8 shifra",
-        email: () => !v("email") || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email")) || "Shkruani një email të vlefshëm",
-        address: () => !sv?.onsite || v("address").length >= 4 || "Shkruani adresën",
+        date: () => (!v("date") || isNaN(day) ? "Zgjidh datën" : v("date") < tomorrow ? "Zgjidh një datë nga nesër e tutje" : day.getDay() === 0 ? "Të dielën jemi mbyllur" : true),
+        name: () => v("name").length >= 2 || "Shkruaj emrin dhe mbiemrin",
+        phone: () => v("phone").replace(/\D/g, "").length >= 8 || "Shkruaj një numër me të paktën 8 shifra",
+        email: () => !v("email") || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email")) || "Shkruaj një email të vlefshëm",
+        address: () => !sv?.onsite || v("address").length >= 4 || "Shkruaj adresën",
       };
       let bad = null;
       for (const [k, check] of Object.entries(rules)) {
@@ -2650,15 +2722,15 @@
         $(`#bk-${k}-err`).textContent = res === true ? "" : res;
         if (res === true) el.removeAttribute("aria-invalid"); else { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", `bk-${k}-err`); if (!bad) bad = el; }
       }
-      if (bad) { bad.focus(); announce("Plotësoni fushat e shënuara"); return; }
+      if (bad) { bad.focus(); announce("Plotëso fushat e shënuara"); return; }
       const start = new Date(`${v("date")}T${v("time")}:00`);
       const id = window.CMS.saveBooking({ serviceId: sv.id, serviceName: sv.name, duration: sv.duration, onsite: sv.onsite, start: start.toISOString(), name: v("name"), phone: v("phone"), email: v("email"), address: v("address"), note: v("note") });
-      if (!id) { toast("Kërkesa nuk u dërgua. Provoni përsëri ose na telefononi."); return; }
+      if (!id) { toast("Kërkesa nuk u dërgua. Provo përsëri ose na telefono."); return; }
       form.outerHTML = `<div class="card-box booking booking--done" tabindex="-1" id="bookDone">
         <div class="done__icon">${svg(ICON.check)}</div>
         <h2>${demoNote() ? "Kërkesa u regjistrua" : "Kërkesa u dërgua"}</h2>
         <p><b>${esc(sv.name)}</b><br>${fmtDay(start.toISOString())}, ora ${v("time")}</p>
-        ${demoNote() || `<p class="muted">Ju telefonojmë në ${esc(v("phone"))} për ta konfirmuar terminin.</p>`}
+        ${demoNote() || `<p class="muted">Të telefonojmë në ${esc(v("phone"))} për ta konfirmuar terminin.</p>`}
         <a class="btn btn--primary" href="#/">Kthehu te dyqani</a>
       </div>`;
       $("#bookDone").focus();
@@ -2683,8 +2755,8 @@
         ${o ? `<ul class="done__items">${o.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><p>Totali <b>${fmt(o.total)}</b>${o.delivery === "pickup" ? " · marrje në dyqan" : ""}.</p>` : ""}
         ${note}
         <ol class="done__next">
-          <li>Ju telefonojmë brenda ditës së punës për ta konfirmuar porosinë.</li>
-          <li>${o?.delivery === "pickup" ? "Ju lajmërojmë kur porosia të jetë gati në dyqan." : "Korrieri ju telefonon para se të vijë te adresa juaj."}</li>
+          <li>Të telefonojmë brenda ditës së punës për ta konfirmuar porosinë.</li>
+          <li>${o?.delivery === "pickup" ? "Të lajmërojmë kur porosia të jetë gati në dyqan." : "Korrieri të telefonon para se të vijë te adresa jote."}</li>
           <li>${payLine()}</li>
         </ol>
         <a class="btn btn--primary btn--lg" href="#/">Vazhdo blerjen</a>
@@ -2723,10 +2795,10 @@
       builds: () => user()?.builds || [],
       async register(name, email, pw) {
         email = email.trim().toLowerCase();
-        if (name.trim().length < 2) return "Shkruani emrin tuaj.";
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Shkruani një email të vlefshëm, p.sh. emri@shembull.com.";
+        if (name.trim().length < 2) return "Shkruaj emrin tënd.";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Shkruaj një email të vlefshëm, p.sh. emri@shembull.com.";
         if (pw.length < 6) return "Fjalëkalimi duhet të ketë të paktën 6 karaktere.";
-        if (users[email]) return "Ky email ka tashmë llogari. Hyni me të.";
+        if (users[email]) return "Ky email ka tashmë llogari. Hyr me të.";
         users[email] = { name: name.trim(), email, hash: await hash(email, pw), builds: [], created: Date.now() };
         session = email; persist(); return null;
       },
@@ -2770,7 +2842,7 @@
                 <button type="button" class="link-btn" data-build-del="${b.id}">Fshi</button>
               </div>
             </article>`).join("")}</div>`
-            : `<div class="empty">${svg('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M9 6h6M9 9h6"/>', "icon icon--xl")}<h3>Ende nuk keni konfigurime të ruajtura</h3><p class="muted">Ndërtoni PC‑në tuaj në 3D dhe ruajeni këtu për më vonë.</p></div>`}
+            : `<div class="empty">${svg('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M9 6h6M9 9h6"/>', "icon icon--xl")}<h3>Ende nuk ke konfigurime të ruajtura</h3><p class="muted">Ndërto PC‑në tënde në 3D dhe ruaje këtu për më vonë.</p></div>`}
           <p class="acct__note muted">Të dhënat e llogarisë ruhen vetëm në këtë shfletues.</p>
         </div>`, "modal--account");
       $("#acctLogout").onclick = () => { Account.logout(); closeModal(); toast("Dolët nga llogaria."); };
@@ -2791,7 +2863,7 @@
           ${msg ? `<p class="auth__msg">${esc(msg)}</p>` : ""}
           <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="${mode === "login"}" data-auth="login">Hyr</button><button type="button" role="tab" aria-selected="${mode === "register"}" data-auth="register">Krijo llogari</button></div>
           ${form(mode)}
-          <p class="muted acct__note">Me llogari ruani konfigurimet e PC‑së dhe plotësoni porosinë më shpejt. Llogaria ruhet vetëm në këtë shfletues.</p>
+          <p class="muted acct__note">Me llogari i ruan konfigurimet e PC‑së dhe e plotëson porosinë më shpejt. Llogaria ruhet vetëm në këtë shfletues.</p>
         </div>`, "modal--info");
       $$("[data-auth]", modal).forEach((b) => b.addEventListener("click", () => show(b.dataset.auth)));
       const f = $(".auth__form", modal);
@@ -2825,7 +2897,7 @@
     if (e.target.closest("[data-wish-quote]")) { wishQuote([...wish].filter((id) => PRODUCTS.some((p) => p.id === id))); return; }
     if (e.target.closest("[data-wish-share]")) { wishShare([...wish].filter((id) => PRODUCTS.some((p) => p.id === id))); return; }
     const ls = e.target.closest("[data-list-save]");
-    if (ls) { ls.dataset.listSave.split(",").forEach((id) => wish.add(id)); saved.set("wish", [...wish]); renderWishCount(); refreshCards(); toast("Produktet u ruajtën te lista juaj"); return; }
+    if (ls) { ls.dataset.listSave.split(",").forEach((id) => wish.add(id)); saved.set("wish", [...wish]); renderWishCount(); refreshCards(); toast("Produktet u ruajtën te lista jote"); return; }
     const lq = e.target.closest("[data-list-quote]");
     if (lq) { wishQuote(lq.dataset.listQuote.split(",")); return; }
     const dym = e.target.closest("[data-dym]");
@@ -2839,7 +2911,7 @@
       closeModal();
       openForm({
         title: "Kërko ofertë",
-        intro: `${productSummary(p)}Ekipi ITCOM ju kthen përgjigje me çmimin, disponueshmërinë dhe afatin, zakonisht brenda ditës së punës.`,
+        intro: `${productSummary(p)}Ekipi ITCOM të kthen përgjigje me çmimin, disponueshmërinë dhe afatin, zakonisht brenda ditës së punës.`,
         submit: "Dërgo kërkesën",
         fields: [
           { id: "name", label: "Emri", value: me()?.name, attrs: 'autocomplete="name"' },
@@ -2851,7 +2923,7 @@
         onSubmit: (v) => {
           const ok = window.CMS?.saveInquiry({ type: "quote", name: v.name, phone: v.phone, email: v.email, productId: p.id, message: `Kërkesë për ofertë: ${v.qty || 1} × ${p.name} (${p.id.toUpperCase()})${variantOf(p) ? `, varianti ${variantOf(p)}` : ""}${v.message ? `\n${v.message}` : ""}`, tags: ["oferte-produkti"] });
           closeModal();
-          toast(ok ? "Faleminderit! Kërkesa për ofertë u dërgua." : "Kërkesa nuk u dërgua. Provoni përsëri.");
+          toast(ok ? "Faleminderit! Kërkesa për ofertë u dërgua." : "Kërkesa nuk u dërgua. Provo përsëri.");
         },
       });
       return;
@@ -2881,7 +2953,7 @@
     const req = e.target.closest("[data-request]");
     if (req) {
       const hit = groupBySlug(req.dataset.request) || subBySlug(req.dataset.request)?.x;
-      openRequest({ title: `Kërko ofertë: ${hit?.name || "produkt"}`, intro: "Shkruani modelin, sasinë ose përdorimin. Ekipi ITCOM ju kthen përgjigje me disponueshmëri dhe çmim.", message: "", tags: ["kategori", req.dataset.request] });
+      openRequest({ title: `Kërko ofertë: ${hit?.name || "produkt"}`, intro: "Shkruaj modelin, sasinë ose përdorimin. Ekipi ITCOM të kthen përgjigje me disponueshmëri dhe çmim.", message: "", tags: ["kategori", req.dataset.request] });
       return;
     }
     const askCol = e.target.closest("[data-ask-col]");
@@ -3048,7 +3120,10 @@
   const search = $("#search");
   let sgTimer;
   search.addEventListener("input", () => { clearTimeout(sgTimer); sgTimer = setTimeout(renderSuggest, 80); });
-  search.addEventListener("focus", () => { if (search.value.trim()) renderSuggest(); });
+  search.addEventListener("focus", renderSuggest);
+  search.addEventListener("click", () => { if ($("#suggest").hidden) renderSuggest(); });
+  // Me Tab jashtë kutisë së kërkimit propozimet mbyllen.
+  search.closest(".search").addEventListener("focusout", (e) => { if (e.relatedTarget && !e.relatedTarget.closest(".search")) hideSuggest(); });
   search.addEventListener("keydown", (e) => {
     const items = $$("#suggest .sg-item, #suggest .suggest__all");
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {

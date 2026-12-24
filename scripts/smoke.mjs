@@ -131,6 +131,41 @@ const flows = {
     ok('"Shiko shportën" hap shportën', await k.evaluate(() => document.querySelector('#cart').classList.contains('open') && document.querySelector('#builder').hidden && !document.querySelector('main').inert), await seen());
     ok('konfiguruesi · gabime', !p.errs.length && !q.errs.length && !k.errs.length, [...p.errs, ...q.errs, ...k.errs]);
   },
+  async shfletimi() {
+    // Kategoritë me foto, "Eksploro" i përzier, kërkimi pa rezultat, filtrat pa vlera zero, shporta dhe servisi.
+    const loaded = (sel) => p.evaluate(async (q) => { const l = [...document.querySelectorAll(q)]; l.forEach((i) => { i.loading = 'eager'; }); await Promise.all(l.map((i) => i.decode().catch(() => 0))); return [l.length, l.filter((i) => !i.naturalWidth).length]; }, sel);
+    const p = await open('');
+    const strip = await loaded('.cat-strip .cat-card img');
+    ok('shiriti i kategorive: 10 foto, të gjitha të ngarkuara', strip[0] === 10 && !strip[1], strip);
+    ok('ikonat e shërbimeve janë të bardha', await p.evaluate(() => [...document.querySelectorAll('.svc__icon .icon')].every((i) => getComputedStyle(i).color === 'rgb(255, 255, 255)')));
+    await p.evaluate(() => document.querySelector('#explore').scrollIntoView()); await p.waitForSelector('#explore .pcard');
+    ok('Eksploro "Të gjitha" përzien kategoritë', await p.evaluate(() => new Set([...document.querySelectorAll('#explore .pcard [data-open], #explore .pcard a[href*="p/"]')].slice(0, 16).map((a) => PRODUCTS.find((x) => (a.dataset.open || a.getAttribute('href').split('/').filter(Boolean).pop()) === x.id)?.cat).filter(Boolean)).size >= 3));
+    ok('kartat nuk përsërisin "E integruar"', !(await p.evaluate(() => [...document.querySelectorAll('.pcard')].some((c) => c.innerText.includes('E integruar')))));
+    await p.click('#search');
+    ok('kutia e kërkimit bosh propozon kategori dhe produkte', (await p.locator('#suggest .suggest__cats button').count()) === 6 && (await p.locator('#suggest .sg-item').count()) >= 2);
+    await p.keyboard.press('Escape'); ok('Escape e mbyll', await p.locator('#suggest').isHidden());
+    await p.click('#search'); await p.click('#suggest .suggest__cats button'); await p.waitForSelector('#grid .pcard');
+    ok('kategoria nga kutia hap katalogun', (await p.locator('#resultsTitle').innerText()) === 'Laptopë');
+    await p.goto(B + '#/produktet'); await p.waitForSelector('#grid .pcard');
+    ok('filtrat: asnjë kategori me 0 produkte', (await p.locator('#facetHost .facet[data-fid="cat"] .check.is-zero').count()) === 0 && (await p.locator('#facetHost .facet[data-fid="cat"] .check').count()) > 10);
+    await p.fill('#search', 'zzzz'); await p.keyboard.press('Enter'); await p.waitForSelector('#emptyMore .ctile');
+    ok('kërkimi pa rezultat: 8 kategori dhe ofertat, pa filtra bosh', (await p.locator('#emptyMore .ctile').count()) === 8 && (await p.locator('#emptyMore .pcard').count()) === 4 && await p.locator('#filters').isHidden());
+    await p.click('#emptyMore .ctile'); await p.waitForSelector('#grid .pcard');
+    ok('pllaka çon te kategoria dhe filtrat kthehen', await p.locator('#filters').isVisible() && (await p.locator('#emptyMore').innerText()) === '');
+    await p.goto(B + '#/kategorite'); await p.waitForSelector('.allcats .ctile');
+    const tiles = await loaded('.allcats .ctile img');
+    ok('të gjitha kategoritë: një foto për çdo kategori me produkte', tiles[0] >= 20 && !tiles[1] && tiles[0] === (await p.locator('.allcats .ctile').count()), tiles);
+    ok('asnjë foto e prerë', await p.evaluate(() => [...document.querySelectorAll('.ctile .media')].every((m) => m.firstElementChild.getBoundingClientRect().height <= m.getBoundingClientRect().height + 1)));
+    await p.goto(B + '#/shporta'); await p.waitForSelector('.browse .ctile'); ok('shporta bosh: kategori dhe oferta', (await p.locator('.more-deals .pcard').count()) === 4);
+    await p.evaluate(() => ITCOM.addToCart('cp-9800x3d', 1, true)); await p.goto(B + '#/ofertat'); await p.goto(B + '#/shporta'); await p.waitForSelector('.more-deals .pcard');
+    ok('oferta në shportë: pa produktin që është tashmë aty', !(await p.locator('.more-deals').innerHTML()).includes('cp-9800x3d'));
+    ok('përmbledhja ka foto', (await p.locator('.sum__lines li.has-pic img').count()) === 1);
+    await p.goto(B + '#/servisi'); await p.waitForSelector('.svc-card');
+    ok('servisi: ikonë në çdo kartë dhe tre hapa', (await p.locator('.svc-card .svc-card__ic svg').count()) === (await p.locator('.svc-card').count()) && (await p.locator('.svc-steps li').count()) === 3);
+    ok('shfletimi: pa gabime', !p.errs.length, p.errs);
+    const m = await open('#/kategoria/kasa', { width: 390, height: 844 });
+    ok('telefon: nënkategoritë në një rresht, e hapura në pamje', await m.evaluate(() => { const n = document.querySelector('#subNav'), r = n.querySelector('[aria-current]').getBoundingClientRect(); return n.getBoundingClientRect().height < 60 && r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }));
+  },
   async rrjedhshmeria() {
     // Faqja e re hapet nga maja pa rrëshqitje, dhe shiriti i adresës në telefon (resize) nuk rindërton listën.
     const p = await open('#/kategoria/laptope', { width: 390, height: 844 });

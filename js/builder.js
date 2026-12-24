@@ -45,7 +45,7 @@
   function problems(parts) {
     const out = [];
     const cpu = spec(parts.cpu), mb = spec(parts.mb), ram = spec(parts.ram), gpu = spec(parts.gpu), cl = spec(parts.cooler), cs = spec(parts.case), psu = spec(parts.psu);
-    for (const s of SLOTS) if (!parts[s.key]) out.push({ lvl: "missing", pair: [s.key], text: `Zgjidhni ${s.label.toLowerCase()}` });
+    for (const s of SLOTS) if (!parts[s.key]) out.push({ lvl: "missing", pair: [s.key], text: `Zgjidh ${s.label.toLowerCase()}` });
     if (cpu && mb && cpu.socket !== mb.socket) out.push({ lvl: "error", pair: ["cpu", "mb"], text: `Procesori (${cpu.socket}) nuk përputhet me pllakën amë (${mb.socket}).` });
     if (ram && mb && ram.type !== mb.ram) out.push({ lvl: "error", pair: ["ram", "mb"], text: `Pllaka amë pranon vetëm ${mb.ram}.` });
     if (gpu && cs && gpu.len > cs.gpuMax) out.push({ lvl: "error", pair: ["gpu", "case"], text: `Kartela grafike (${gpu.len} mm) nuk hyn në kasë (maks. ${cs.gpuMax} mm).` });
@@ -116,7 +116,7 @@
       return `<section class="bstep ${open ? "is-open" : ""} ${bad ? "has-error" : ""}">
         <button type="button" class="bstep__head" data-bslot="${s.key}" aria-expanded="${open}">
           <span class="bstep__icon">${svg(s.icon)}</span>
-          <span class="bstep__label"><small>${i + 1}. ${esc(s.label)}</small><b>${p ? esc(p.name) : "Zgjidhni"}</b></span>
+          <span class="bstep__label"><small>${i + 1}. ${esc(s.label)}</small><b>${p ? esc(p.name) : "Zgjidh"}</b></span>
           <span class="bstep__price">${p ? fmt(p.price) : ""}</span>
           ${svg('<path d="m6 9 6 6 6-6"/>', "icon bstep__chev")}
         </button>
@@ -131,7 +131,7 @@
             : delta ? `<small class="bopt__state ${delta > 0 ? "up" : "down"}">${delta > 0 ? "+" : "−"}${fmt(Math.abs(delta))} nga zgjedhja</small>` : "";
           return `<button type="button" class="bopt ${oid === id ? "is-sel" : ""} ${stop ? "is-bad" : why ? "is-warn" : ""}" data-bpick="${s.key}|${oid}" ${stop ? 'aria-disabled="true"' : ""} ${oid === id ? 'aria-current="true"' : ""}>
             ${A.media(o, "", false, "thumb")}
-            <span class="bopt__info"><b>${esc(o.name)}</b><small>${esc(shortSpecs(o))}</small>${state}${why ? `<em>${esc(why)}${stop ? "" : " Do t’ju propozojmë pjesët që përputhen."}</em>` : ""}</span>
+            <span class="bopt__info"><b>${esc(o.name)}</b><small>${esc(shortSpecs(o))}</small>${state}${why ? `<em>${esc(why)}${stop ? "" : " Të propozojmë pjesët që përputhen."}</em>` : ""}</span>
             <span class="bopt__price"><b>${fmt(o.price)}</b></span>
           </button>`;
         }).join("")}</div>` : ""}
@@ -318,7 +318,7 @@
     const ref = PRESETS.find((p) => p.parts.case === st.parts.case && (p.color || 0) === (st.color || 0)) || PRESETS.find((p) => p.parts.case === st.parts.case);
     $("#bLoading").innerHTML = ref
       ? `<figure class="builder__poster"><img src="assets/builds/${ref.key}-720.webp" alt="Pamje orientuese e PC-së në kasën ${esc(caseName)}" width="720" height="600" /><figcaption>Pamje orientuese · ${esc(caseName)}. Pamja 3D nuk ngarkohet në këtë pajisje; konfigurimi funksionon njësoj.</figcaption></figure>`
-      : "Pamja 3D nuk mund të ngarkohet në këtë pajisje. Mund ta ndërtoni PC‑në edhe pa të.";
+      : "Pamja 3D nuk mund të ngarkohet në këtë pajisje. Mund ta ndërtosh PC‑në edhe pa të.";
   }
   function load3d() {
     if (loading) return loading;
@@ -367,7 +367,7 @@
       A.toast("Lidhja e konfigurimit u kopjua. Kushdo që e hap sheh të njëjtat pjesë, ngjyra dhe çmimet aktuale.");
     } catch (e) {
       if (e && e.name === "AbortError") return;
-      window.prompt("Kopjoni lidhjen e konfigurimit:", url);
+      window.prompt("Kopjo lidhjen e konfigurimit:", url);
     }
   }
   function askTeam() {
@@ -617,7 +617,7 @@
   }
 
   function saveBuild() {
-    A.account.require("Hyni ose krijoni llogari për të ruajtur konfigurimin tuaj.", () => {
+    A.account.require("Hyr ose krijo llogari për të ruajtur konfigurimin tënd.", () => {
       const n = (A.account.user()?.builds?.length || 0) + 1;
       A.openModal(`
         <form class="bsave" id="bSaveForm">

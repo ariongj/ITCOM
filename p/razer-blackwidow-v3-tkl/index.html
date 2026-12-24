@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <base href="/ITCOM/" />
   <title>Tastierë Razer Blackwidow V3 TKL - USB, e zezë · ITCOM</title>
-  <meta name="description" content="Tastierë Razer Blackwidow V3 TKL - USB, e zezë: Me kabllo USB · Gaming. Kërkoni ofertë nga ITCOM për çmimin dhe afatin e dorëzimit." />
+  <meta name="description" content="Tastierë Razer Blackwidow V3 TKL - USB, e zezë: Me kabllo USB · Gaming. Kërko ofertë nga ITCOM për çmimin dhe afatin e dorëzimit." />
   <meta name="theme-color" content="#0b0c0f" />
   <link rel="canonical" href="https://ariongj.github.io/ITCOM/p/razer-blackwidow-v3-tkl/" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ITCOM","url":"https://ariongj.github.io/ITCOM/","inLanguage":"sq","potentialAction":{"@type":"SearchAction","target":"https://ariongj.github.io/ITCOM/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="ITCOM" />
   <meta property="og:locale" content="sq_AL" />
   <meta property="og:title" content="Tastierë Razer Blackwidow V3 TKL - USB, e zezë · ITCOM" />
-  <meta property="og:description" content="Tastierë Razer Blackwidow V3 TKL - USB, e zezë: Me kabllo USB · Gaming. Kërkoni ofertë nga ITCOM për çmimin dhe afatin e dorëzimit." />
+  <meta property="og:description" content="Tastierë Razer Blackwidow V3 TKL - USB, e zezë: Me kabllo USB · Gaming. Kërko ofertë nga ITCOM për çmimin dhe afatin e dorëzimit." />
   <meta property="og:url" content="https://ariongj.github.io/ITCOM/p/razer-blackwidow-v3-tkl/" />
   <meta property="og:image" content="https://ariongj.github.io/ITCOM/assets/products/real/razer-blackwidow-v3-tkl.webp" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=7782e44b" />
+  <link rel="stylesheet" href="css/styles.css?v=b704a5d4" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Tastierë Razer Blackwidow V3 TKL - USB, e zezë","sku":"RAZER-BLACKWIDOW-V3-TKL","brand":{"@type":"Brand","name":"Razer"},"category":"Tastiera","image":["https://ariongj.github.io/ITCOM/assets/products/real/razer-blackwidow-v3-tkl.webp"],"description":"USB","url":"https://ariongj.github.io/ITCOM/p/razer-blackwidow-v3-tkl/"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Ballina","item":"https://ariongj.github.io/ITCOM/"},{"@type":"ListItem","position":2,"name":"Tastiera","item":"https://ariongj.github.io/ITCOM/kategoria/tastiera/"},{"@type":"ListItem","position":3,"name":"Tastierë Razer Blackwidow V3 TKL - USB, e zezë","item":"https://ariongj.github.io/ITCOM/p/razer-blackwidow-v3-tkl/"}]}</script>
 </head>
@@ -120,7 +120,7 @@
           <div class="slider__track" id="slides"></div>
           <button class="slider__arrow slider__arrow--prev" data-slide-dir="-1" aria-label="Artikulli i mëparshëm"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
           <button class="slider__arrow slider__arrow--next" data-slide-dir="1" aria-label="Artikulli tjetër"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-          <div class="slider__dots" id="dots" role="tablist" aria-label="Zgjidhni artikullin"></div>
+          <div class="slider__dots" id="dots" role="tablist" aria-label="Zgjidh artikullin"></div>
           <button type="button" class="slider__pause" id="slidePause" aria-pressed="false" aria-label="Ndalo rrotullimin e banerëve"></button>
         </div>
         <div class="side-promos" id="promos"></div>
@@ -272,10 +272,11 @@
           <div class="state" id="empty" hidden>
             <svg class="icon icon--xl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <h2>Asnjë produkt nuk përputhet</h2>
-            <p class="muted">Pastro filtrat ose ndrysho termin e kërkimit.</p>
+            <p class="muted" id="emptyText">Pastro filtrat ose ndrysho termin e kërkimit.</p>
             <p class="state__hint" id="emptyHint" aria-live="polite"></p>
             <button class="btn btn--primary" id="emptyReset">Pastro filtrat</button>
           </div>
+          <div id="emptyMore"></div>
           <div class="state" id="loadError" hidden>
             <h2>Produktet nuk u shfaqën</h2>
             <p class="muted">Diçka nuk shkoi gjatë ngarkimit. Provo përsëri.</p>
@@ -474,7 +475,7 @@
   <div class="overlay" id="overlay" hidden></div>
   <aside class="drawer" id="cart" aria-label="Shporta" aria-hidden="true">
     <div class="drawer__head">
-      <h2>Shporta juaj</h2>
+      <h2>Shporta jote</h2>
       <button class="icon-btn" data-close aria-label="Mbyll shportën">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
@@ -483,7 +484,7 @@
     <ul class="cart-list" id="cartList"></ul>
     <div class="cart-empty" id="cartEmpty">
       <svg class="icon icon--xl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-      <p>Shporta juaj është bosh.</p>
+      <p>Shporta jote është bosh.</p>
       <button class="btn btn--primary" data-close>Vazhdo blerjen</button>
     </div>
     <div class="drawer__foot" id="cartFoot">
@@ -505,13 +506,13 @@
 
   <script src="js/products.js?v=45cd170b"></script>
   <script src="js/products-real.js?v=903a36ea"></script>
-  <script src="js/categories.js?v=0376ca48"></script>
+  <script src="js/categories.js?v=e1f19111"></script>
   <script src="js/icons.js?v=8b2d3b0a"></script>
   <script src="js/cms-data.js"></script>
   <script src="js/cms-bridge.js?v=5bf5b010"></script>
   <script src="js/brands.js?v=9c39d446"></script>
   <script src="js/art.js?v=206d8e92"></script>
-  <script src="js/app.js?v=b289a8ed"></script>
-  <script src="js/builder.js?v=8e734a85"></script>
+  <script src="js/app.js?v=1604b8ad"></script>
+  <script src="js/builder.js?v=b5130874"></script>
 </body>
 </html>

@@ -20,6 +20,8 @@ The store's interface and product content are in **Albanian** (prices formatted 
 **Catalogue, banners and collections** (visual report "Raundi 02", 30 October 2026)
 - Full catalogue architecture: nine groups (Laptopë & kompjuterë, Komponentë PC, Monitorë & imazh, Periferikë & gaming, Audio & video, Rrjet & ruajtje, Printim & zyrë, Telefona & tabletë, Aksesorë & energji) with their subcategories, in `js/categories.js` or managed in the CMS (Përmbajtja → Menutë → **Kategoritë**)
 - Every category has a destination: categories with products open the catalogue (group pages combine them, with subcategory links); the others open their own page with a quote request and, for PC parts, the 3D configurator. Nothing shows products that ITCOM does not list yet
+- Category photos: the strip, the all-categories page, the empty search and the empty cart show one product photo per category. The product is set in `CATEGORY_FACES` (`js/categories.js`); if it leaves the catalogue, the first product of that category takes its place
+- A search with no results, an empty search box and an empty cart lead to categories and current offers; filters never list categories or brands with 0 products
 - Category strip: arrows, swipe, trackpad and mouse drag (a click after dragging does not open the category)
 - Footer social icons (Instagram, Facebook, LinkedIn): links only when `STORE.social` has the profile address; in the presentation version only the icons show, without empty links
 - Mega-menu "Të gjitha kategoritë" (click, keyboard focus, Escape) with an accordion on phones; dark category bar (Laptopë & PC, Komponentë, Aksesorë, Ndërto PC, Ofertat); swipeable category strip with arrows and a progress bar; `#/kategorite` lists everything

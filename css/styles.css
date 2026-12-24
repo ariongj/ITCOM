@@ -2566,7 +2566,7 @@ p.footer__demo { padding-bottom: 22px; font-size: 12.5px; color: #8e99b0; }
 p.footer__demo { margin-block: 0; margin-inline: auto; }
 @media (max-width: 760px) { .footer__toggle { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 48px; } }
 /* Përmbledhja: SKU/varianti nën emër; kursimi si shënim (Raundi 05, f. 15) */
-.sum__lines li > span:first-child { display: grid; gap: 2px; }
+.sum__lines li > span:first-child, .sum__lines li.has-pic > span:not(.num) { display: grid; gap: 2px; }
 .sum__sku { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .sum__totals .sum__note, .totals .sum__note { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12.5px; color: var(--success, #1a7f37); text-align: left; }
 /* Lista e ruajtur: ndarje me lidhje dhe kërkesë oferte */
@@ -2938,3 +2938,116 @@ p.footer__demo { max-width: var(--container); }
   .builder__stage .xcard { min-height: 0; }
   .builder__stage .xcard__names { display: none; }
 }
+
+/* ============ Dyqani: kategoritë me foto, kërkimi pa rezultat, servisi, shporta ============ */
+/* Ikonat e shërbimeve: të bardha mbi blunë e errët (një rregull i vjetër i bënte blu) */
+.svc .svc__icon .icon { color: #fff; }
+
+/* Shiriti "Gjej kategorinë tënde": foto produkti në vend të ikonës */
+.cat-card { height: 158px; padding: 12px 10px 14px; gap: 4px; align-content: end; border-radius: 16px; transition: border-color .2s, box-shadow .2s; }
+.cat-card .media { width: 100%; height: 84px; aspect-ratio: auto; margin-bottom: 6px; display: grid; place-items: center; background: none; border-radius: 0; }
+.cat-card .media img { width: 100%; height: 84px; object-fit: contain; transition: transform .25s; }
+.cat-card .media .icon { width: 34px; height: 34px; }
+@media (hover: hover) { .cat-card:hover .media img, .ctile:hover .media img { transform: scale(1.06); } }
+
+/* Pllaka kategorie: foto, emri, numri i produkteve */
+.ctiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 10px; }
+.ctile { display: flex; align-items: center; gap: 12px; height: 100%; min-height: 84px; padding: 10px 14px 10px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); transition: border-color .2s, box-shadow .2s; }
+.ctile:hover { border-color: var(--brand-2); box-shadow: var(--shadow); }
+.ctile .media { flex: none; width: 68px; height: 62px; aspect-ratio: auto; grid-template: minmax(0, 1fr) / minmax(0, 1fr); background: none; border: 0; }
+.ctile .media img { width: 100%; height: 100%; object-fit: contain; transition: transform .25s; }
+.ctile > span:last-child { min-width: 0; display: grid; gap: 2px; }
+.ctile b { font-size: 14.5px; line-height: 1.25; }
+.ctile small { font-size: 12.5px; color: var(--muted); }
+
+/* Të gjitha kategoritë */
+/* dy kolona që mbushen njëra pas tjetrës: grupet e vogla nuk lënë vend bosh pranë atyre të mëdha */
+.allcats { display: block; columns: 2; column-gap: 16px; }
+.allcats__group { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; padding: 22px; break-inside: avoid; }
+.allcats__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.allcats__group h2 { margin: 0; font-size: 18px; }
+.allcats__group .ctiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.allcats__group ul { gap: 10px; }
+.allcats__group li { display: block; }
+.allcats__group li a { display: flex; min-height: 84px; color: inherit; }
+.allcats__group li a:hover { color: inherit; text-decoration: none; }
+.allcats__group li small { align-self: auto; font-weight: 500; font-size: 12.5px; color: var(--muted); }
+.allcats__ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; font-size: 13px; color: var(--muted); }
+.allcats__ask a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-weight: 600; }
+.allcats__ask a:hover { background: var(--brand-soft); color: var(--brand-2); }
+
+/* Kërkimi pa rezultat: pa filtra bosh, me rrugë për të vazhduar */
+.is-dead .filters, .is-dead .results__bar, .is-dead .toolbar__controls, .is-dead #chips, .is-dead #resultsCount { display: none !important; }
+.is-dead .catalog__layout { grid-template-columns: minmax(0, 1fr); }
+.browse, .more-deals { margin-top: 32px; }
+.browse .ctiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.browse .home-sec__head, .more-deals .home-sec__head { margin-bottom: 14px; }
+
+/* Specifikat nga prodhuesi si listë */
+.spec-list { display: grid; gap: 4px; padding-left: 18px; list-style: disc; }
+.spec-list li::marker { color: var(--brand-2); }
+
+/* Fotoja zë gjithë lartësinë e kartës së blerjes; kolona anash specifikave ecën me faqen */
+@media (min-width: 1025px) {
+  .pp { align-items: stretch; }
+  .pp__gallery { position: static; grid-template-rows: 1fr; }
+  .pp__main { display: grid; align-content: center; }
+}
+@media (min-width: 1025px) { .pp__details > .pp__before { position: sticky; top: 148px; } }
+
+/* Servisi */
+.svc-layout { grid-template-areas: "cards form" "more form"; grid-template-rows: auto 1fr; }
+.svc-cards { grid-area: cards; }
+.booking { grid-area: form; }
+.svc-more { grid-area: more; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.svc-card__ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-soft); color: var(--brand-2); }
+.svc-card__ic .icon { width: 23px; height: 23px; }
+.svc-card { grid-template-rows: auto auto 1fr auto auto; }
+.svc-more .card-box { margin: 0; align-content: start; }
+.svc-more h2 { font-size: 17px; }
+.svc-steps { display: grid; gap: 14px; padding: 0; list-style: none; counter-reset: s; }
+.svc-steps li { display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; counter-increment: s; }
+.svc-steps li::before { content: counter(s); grid-row: span 2; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13.5px; font-weight: 800; }
+.svc-steps b { font-size: 14.5px; line-height: 1.3; }
+.svc-steps span { font-size: 13.5px; color: var(--muted); }
+.svc-build { position: relative; display: grid; align-content: end; min-height: 220px; overflow: hidden; border-radius: var(--radius-lg); background: #0b0f19; color: #fff; }
+.svc-build img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 34%; }
+.svc-build > span { position: relative; display: grid; gap: 4px; padding: 70px 56px 18px 20px; background: linear-gradient(transparent, rgb(8 11 19 / .94) 52%); }
+.svc-build b { font-size: 17px; }
+.svc-build small { font-size: 13.5px; color: #c6d0e2; line-height: 1.4; }
+.svc-build .icon { position: absolute; right: 20px; bottom: 22px; width: 22px; height: 22px; }
+
+/* Përmbledhja e porosisë: foto e vogël pranë çdo artikulli */
+.sum__lines li.has-pic { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.sum__lines li.has-pic > .media { display: block; width: 44px; height: 44px; aspect-ratio: 1; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.sum__lines .media img { width: 100%; height: 100%; object-fit: contain; }
+.sum__lines { max-height: 300px; gap: 10px; }
+
+@media (max-width: 1100px) { .allcats { columns: 1; } .allcats__group .ctiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1024px) {
+  .svc-layout { grid-template-areas: "cards" "form" "more"; grid-template-rows: none; }
+}
+@media (max-width: 760px) {
+  .cat-card { height: 124px; padding: 8px 6px 12px; }
+  .cat-card .media, .cat-card .media img { height: 66px; }
+  .cat-card .media { margin-bottom: 4px; }
+  .ctiles, .browse .ctiles, .allcats__group .ctiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ctile, .allcats__group li a { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; padding: 10px 12px 12px; }
+  .ctile .media { width: 100%; height: 72px; }
+  .allcats__group { padding: 16px; }
+  .browse, .more-deals { margin-top: 24px; }
+  .svc-more { grid-template-columns: 1fr; }
+  /* Nënkategoritë në një rresht që rrëshqet, jo katër rreshta para produktit të parë */
+  .catalog__head > div:first-child { flex: 1 1 100%; min-width: 0; }
+  .subnav:not(.subnav--page) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px; }
+  .subnav:not(.subnav--page)::-webkit-scrollbar { display: none; }
+  .subnav:not(.subnav--page) .subnav__item { flex: none; }
+  .col-hero__img { max-height: none; height: 200px; min-height: 0; overflow: hidden; }
+}
+
+/* Më pak hapësirë bosh mbi shiritin e ndihmës (faqet kanë tashmë hapësirën e tyre poshtë) */
+.helpstrip { margin-top: 4px; }
+@media (max-width: 760px) { .helpstrip { margin-top: 0; } }
+/* Tableti: etiketa "ITCOM Business" nuk prek titullin dhe butoni i ndihmës nuk mbulon shenjën "?" */
+@media (min-width: 761px) and (max-width: 1024px) { .side-promos .promo { min-height: 184px; } }
+@media (min-width: 761px) and (max-width: 900px) { .helpstrip__grid b { display: none; } }
